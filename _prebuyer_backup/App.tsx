@@ -1,0 +1,379 @@
+import React, { useState, useEffect } from 'react';
+import { NavigationTab, Seller, Reviewer, Artwork, Review, Offer, Purchase, Payment, Pickup, Warehouse, InventoryItem, SupportTicket, Staff } from './types';
+import {
+  MOCK_SELLERS,
+  MOCK_REVIEWERS,
+  MOCK_ARTWORKS,
+  MOCK_REVIEWS,
+  MOCK_OFFERS,
+  MOCK_PURCHASES,
+  MOCK_PAYMENTS,
+  MOCK_PICKUPS,
+  MOCK_WAREHOUSES,
+  MOCK_INVENTORY,
+  MOCK_SUPPORT_TICKETS,
+  MOCK_STAFF
+} from './mock/sellData';
+
+// Layout & Common Components
+import { Sidebar } from './components/layout/Sidebar';
+import { Navbar } from './components/layout/Navbar';
+import { GlobalSearchModal } from './components/common/GlobalSearchModal';
+import { Toaster } from 'sonner';
+
+// Pages
+import { LoginPage, ForgotPasswordPage } from './pages/AuthPages';
+import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
+import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
+import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
+import { ArtworkGalleryPage, ArtworkTablePage, ArtworkDetailsPage, ArtworkReviewPage } from './pages/ArtworkPages';
+import { ReviewsDashboardPage, ReviewDetailsPage } from './pages/ReviewPages';
+import { PricingDashboardPage, ArtworkPriceEvalPage } from './pages/PricingPages';
+import { OffersPage, CreateOfferPage, OfferDetailsPage } from './pages/OffersPages';
+import { BuyerOffersPage } from './pages/BuyerOffersPage';
+import { NegotiationCenterPage } from './pages/NegotiationCenterPage';
+import { PurchasesPage, PurchaseDetailsPage, PurchaseApprovalPage } from './pages/PurchasePages';
+import { PaymentsDashboardPage, PaymentDetailsPage } from './pages/PaymentPages';
+import { PickupManagementPage, PickupDetailsPage } from './pages/LogisticsPages';
+import { WarehouseDashboardPage, WarehouseListPage, WarehouseDetailsPage } from './pages/WarehousePages';
+import { InventoryPage, InventoryDetailsPage } from './pages/InventoryPages';
+import { ReportsDashboardPage, AnalyticsDashboardPage, SellerAnalyticsPage, ReviewerAnalyticsPage } from './pages/ReportsAnalyticsPages';
+import { SupportTicketsPage, TicketDetailsPage, StaffPage, StaffDetailsPage, RolesPermissionsPage } from './pages/SupportStaffPages';
+import { NotificationsPage, CreateNotificationPage, SettingsPage, SecurityBiometricsPage, ProfilePage, AuditLogPage, ErrorPages, AppContentPage } from './pages/SystemPages';
+import { MetadataSettingsPage } from './pages/SystemPages/MetadataSettingsPage';
+import { getStoredUser, fetchAdminProfileApi, AdminUser, removeAuthToken, logoutAdminApi } from './services/api';
+
+
+
+
+export function App() {
+  const [currentTab, setCurrentTab] = useState<NavigationTab>(() => {
+    const path = window.location.pathname.replace('/', '');
+    return (path as NavigationTab) || (getStoredUser() ? 'dashboard' : 'login');
+  });
+
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    const savedTheme = localStorage.getItem('sell_admin_theme');
+    if (savedTheme) return savedTheme === 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // Authenticated Admin User State
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(getStoredUser());
+
+  // Sync URL when currentTab changes
+  useEffect(() => {
+    const newPath = `/${currentTab}`;
+    if (window.location.pathname !== newPath) {
+      window.history.pushState(null, '', newPath);
+    }
+  }, [currentTab]);
+
+  // Handle browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace('/', '');
+      setCurrentTab((path as NavigationTab) || (adminUser ? 'dashboard' : 'login'));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [adminUser]);
+
+  // Initialize Google Translate Integration & Session
+  useEffect(() => {
+
+
+    fetchAdminProfileApi().then((res) => {
+      if (res.success && res.admin) {
+        setAdminUser(res.admin);
+      }
+    });
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await logoutAdminApi();
+    } catch (e) {
+      console.error('Logout API failed', e);
+    }
+    removeAuthToken();
+    setAdminUser(null);
+    setCurrentTab('login');
+  };
+
+  // Selected State for Detail Views
+    const [selectedSeller, setSelectedSeller] = useState<Seller>(MOCK_SELLERS[0]);
+    const [selectedReviewer, setSelectedReviewer] = useState<Reviewer>(MOCK_REVIEWERS[0]);
+    const [selectedArtwork, setSelectedArtwork] = useState<Artwork>(MOCK_ARTWORKS[0]);
+    const [selectedReview, setSelectedReview] = useState<Review>(MOCK_REVIEWS[0]);
+    const [selectedOffer, setSelectedOffer] = useState<Offer>(MOCK_OFFERS[0]);
+    const [selectedPurchase, setSelectedPurchase] = useState<Purchase>(MOCK_PURCHASES[0]);
+    const [selectedPayment, setSelectedPayment] = useState<Payment>(MOCK_PAYMENTS[0]);
+    const [selectedPickup, setSelectedPickup] = useState<Pickup>(MOCK_PICKUPS[0]);
+    const [selectedWarehouse, setSelectedWarehouse] = useState<Warehouse>(MOCK_WAREHOUSES[0]);
+    const [selectedInventory, setSelectedInventory] = useState<InventoryItem>(MOCK_INVENTORY[0]);
+    const [selectedTicket, setSelectedTicket] = useState<SupportTicket>(MOCK_SUPPORT_TICKETS[0]);
+    const [selectedStaff, setSelectedStaff] = useState<Staff>(MOCK_STAFF[0]);
+
+    // Dark Mode Class Handler & Storage Sync
+    useEffect(() => {
+      if (darkMode) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('sell_admin_theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('sell_admin_theme', 'light');
+      }
+    }, [darkMode]);
+
+    // Route Protection & Auto-Redirect
+    useEffect(() => {
+      if (adminUser) {
+        if (currentTab === 'login' || currentTab === 'forgot-password') {
+          setCurrentTab('dashboard');
+        }
+      } else {
+        if (currentTab !== 'login' && currentTab !== 'forgot-password') {
+          setCurrentTab('login');
+        }
+      }
+    }, [adminUser, currentTab]);
+
+    // Full Screen Auth Pages (No Sidebar/Navbar)
+    if (!adminUser) {
+      if (currentTab === 'forgot-password') {
+        return (
+          <>
+            <Toaster position="top-right" richColors />
+            <ForgotPasswordPage setCurrentTab={setCurrentTab} />
+          </>
+        );
+      }
+      return (
+        <>
+          <Toaster position="top-right" richColors />
+          <LoginPage setCurrentTab={setCurrentTab} onLoginSuccess={(user) => { setAdminUser(user); setCurrentTab('dashboard'); }} />
+        </>
+      );
+    }
+
+    if (currentTab === 'login' || currentTab === 'forgot-password') {
+      return null; // Will be redirected by useEffect
+    }
+
+    const renderContent = () => {
+      switch (currentTab) {
+        case 'dashboard':
+          return <DashboardPage setCurrentTab={setCurrentTab} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+        case 'operations':
+          return <OperationsDashboardPage setCurrentTab={setCurrentTab} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+
+        // Sellers
+        case 'sellers':
+          return <SellersPage setCurrentTab={setCurrentTab} selectedSeller={selectedSeller} setSelectedSeller={setSelectedSeller} />;
+        case 'seller-details':
+          return <SellerDetailsPage setCurrentTab={setCurrentTab} selectedSeller={selectedSeller} setSelectedSeller={setSelectedSeller} />;
+        case 'seller-verification':
+          return <SellerVerificationPage setCurrentTab={setCurrentTab} selectedSeller={selectedSeller} setSelectedSeller={setSelectedSeller} />;
+
+        // Reviewers
+        case 'reviewers':
+          return <ReviewersPage setCurrentTab={setCurrentTab} selectedReviewer={selectedReviewer} setSelectedReviewer={setSelectedReviewer} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+        case 'reviewer-appeals':
+          return <ReviewerAppealsPage setCurrentTab={setCurrentTab} selectedReviewer={selectedReviewer} setSelectedReviewer={setSelectedReviewer} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+        case 'reviewer-details':
+          return <ReviewerDetailsPage setCurrentTab={setCurrentTab} selectedReviewer={selectedReviewer} setSelectedReviewer={setSelectedReviewer} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+        case 'assign-reviewer':
+          return <AssignmentsHistoryPage setCurrentTab={setCurrentTab} selectedReviewer={selectedReviewer} setSelectedReviewer={setSelectedReviewer} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+
+        // Artworks
+        case 'artwork-gallery':
+          return <ArtworkGalleryPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'artwork-table':
+          return <ArtworkTablePage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'artwork-details':
+          return <ArtworkDetailsPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} setSelectedSeller={setSelectedSeller} />;
+        case 'artwork-review':
+          return <ArtworkReviewPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+
+        // Reviews Queue
+        case 'reviews-dashboard':
+          return <ReviewsDashboardPage setCurrentTab={setCurrentTab} selectedReview={selectedReview} setSelectedReview={setSelectedReview} />;
+        case 'review-details':
+          return <ReviewDetailsPage setCurrentTab={setCurrentTab} selectedReview={selectedReview} setSelectedReview={setSelectedReview} />;
+
+        // Pricing & Offers
+        case 'pricing-dashboard':
+          return <PricingDashboardPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'artwork-price-eval':
+          return <ArtworkPriceEvalPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'offers':
+          return <OffersPage setCurrentTab={setCurrentTab} selectedOffer={selectedOffer} setSelectedOffer={setSelectedOffer} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'buyer-offers':
+          return <BuyerOffersPage setCurrentTab={setCurrentTab} />;
+        case 'create-offer':
+          return <CreateOfferPage setCurrentTab={setCurrentTab} selectedOffer={selectedOffer} setSelectedOffer={setSelectedOffer} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+        case 'offer-details':
+          return <OfferDetailsPage setCurrentTab={setCurrentTab} selectedOffer={selectedOffer} setSelectedOffer={setSelectedOffer} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+
+        // Negotiation Center
+        case 'negotiation-center':
+          return <NegotiationCenterPage setCurrentTab={setCurrentTab} />;
+
+        // Purchases
+        case 'purchases':
+          return <PurchasesPage setCurrentTab={setCurrentTab} selectedPurchase={selectedPurchase} setSelectedPurchase={setSelectedPurchase} />;
+        case 'purchase-details':
+          return <PurchaseDetailsPage setCurrentTab={setCurrentTab} selectedPurchase={selectedPurchase} setSelectedPurchase={setSelectedPurchase} />;
+        case 'purchase-approval':
+          return <PurchaseApprovalPage setCurrentTab={setCurrentTab} selectedPurchase={selectedPurchase} setSelectedPurchase={setSelectedPurchase} />;
+
+        // Payments
+        case 'payments-dashboard':
+          return <PaymentsDashboardPage setCurrentTab={setCurrentTab} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} />;
+        case 'payment-details':
+          return <PaymentDetailsPage setCurrentTab={setCurrentTab} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} />;
+
+        // Logistics
+        case 'pickup-management':
+          return <PickupManagementPage setCurrentTab={setCurrentTab} selectedPickup={selectedPickup} setSelectedPickup={setSelectedPickup} />;
+        case 'pickup-details':
+          return <PickupDetailsPage setCurrentTab={setCurrentTab} selectedPickup={selectedPickup} setSelectedPickup={setSelectedPickup} />;
+
+        // Warehouses
+        case 'warehouse-dashboard':
+          return <WarehouseDashboardPage setCurrentTab={setCurrentTab} selectedWarehouse={selectedWarehouse} setSelectedWarehouse={setSelectedWarehouse} />;
+        case 'warehouse-list':
+          return <WarehouseListPage setCurrentTab={setCurrentTab} selectedWarehouse={selectedWarehouse} setSelectedWarehouse={setSelectedWarehouse} />;
+        case 'warehouse-details':
+          return <WarehouseDetailsPage setCurrentTab={setCurrentTab} selectedWarehouse={selectedWarehouse} setSelectedWarehouse={setSelectedWarehouse} />;
+
+        // Inventory
+        case 'inventory':
+          return <InventoryPage setCurrentTab={setCurrentTab} selectedInventory={selectedInventory} setSelectedInventory={setSelectedInventory} />;
+        case 'inventory-details':
+          return <InventoryDetailsPage setCurrentTab={setCurrentTab} selectedInventory={selectedInventory} setSelectedInventory={setSelectedInventory} />;
+
+        // Reports & Analytics
+        case 'reports':
+          return <ReportsDashboardPage setCurrentTab={setCurrentTab} />;
+        case 'analytics':
+          return <AnalyticsDashboardPage setCurrentTab={setCurrentTab} />;
+        case 'seller-analytics':
+          return <SellerAnalyticsPage setCurrentTab={setCurrentTab} />;
+        case 'reviewer-analytics':
+          return <ReviewerAnalyticsPage setCurrentTab={setCurrentTab} />;
+
+        // Support Desk & Staff
+        case 'support-tickets':
+          return <SupportTicketsPage setCurrentTab={setCurrentTab} selectedTicket={selectedTicket} setSelectedTicket={setSelectedTicket} selectedStaff={selectedStaff} setSelectedStaff={setSelectedStaff} />;
+        case 'ticket-details':
+          return <TicketDetailsPage setCurrentTab={setCurrentTab} selectedTicket={selectedTicket} setSelectedTicket={setSelectedTicket} selectedStaff={selectedStaff} setSelectedStaff={setSelectedStaff} />;
+        case 'staff':
+          return <StaffPage setCurrentTab={setCurrentTab} selectedTicket={selectedTicket} setSelectedTicket={setSelectedTicket} selectedStaff={selectedStaff} setSelectedStaff={setSelectedStaff} />;
+        case 'staff-details':
+          return <StaffDetailsPage setCurrentTab={setCurrentTab} selectedTicket={selectedTicket} setSelectedTicket={setSelectedTicket} selectedStaff={selectedStaff} setSelectedStaff={setSelectedStaff} />;
+        case 'roles-permissions':
+          return <RolesPermissionsPage />;
+
+        // System Pages
+        case 'notifications':
+          return <NotificationsPage setCurrentTab={setCurrentTab} />;
+        case 'create-notification':
+          return <CreateNotificationPage setCurrentTab={setCurrentTab} />;
+        case 'settings':
+          return (
+            <SettingsPage
+              setCurrentTab={setCurrentTab}
+              darkMode={darkMode}
+              setDarkMode={setDarkMode}
+
+
+            />
+          );
+        case 'security-biometrics':
+          return <SecurityBiometricsPage setCurrentTab={setCurrentTab} />;
+        case 'profile':
+          return <ProfilePage setCurrentTab={setCurrentTab} />;
+        case 'metadata-settings':
+          return <MetadataSettingsPage setCurrentTab={setCurrentTab} />;
+        case 'app-content':
+          return <AppContentPage />;
+        case 'audit-log':
+          return <AuditLogPage setCurrentTab={setCurrentTab} />;
+        case 'error-404':
+        case 'error-403':
+        case 'error-500':
+        case 'error-network':
+        case 'error-session':
+          return <ErrorPages setCurrentTab={setCurrentTab} />;
+
+        default:
+          return <DashboardPage setCurrentTab={setCurrentTab} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-surface-light dark:bg-surface-darkBg text-neutral-900 dark:text-neutral-100 flex transition-colors">
+          <Toaster position="top-right" richColors />
+
+          {/* Mobile Drawer Overlay Backdrop */}
+          {mobileMenuOpen && (
+            <div
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+          )}
+
+          {/* Collapsible / Mobile Responsive Sidebar */}
+          <Sidebar
+            currentTab={currentTab}
+            setCurrentTab={setCurrentTab}
+            collapsed={sidebarCollapsed}
+            setCollapsed={setSidebarCollapsed}
+            mobileOpen={mobileMenuOpen}
+            setMobileOpen={setMobileMenuOpen}
+            onLogout={handleLogout}
+            adminUser={adminUser}
+          />
+
+          {/* Main Container */}
+          <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ml-0 ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
+            {/* Top Navbar */}
+            <Navbar
+              currentTab={currentTab}
+              setCurrentTab={setCurrentTab}
+              openSearch={() => setSearchOpen(true)}
+              darkMode={darkMode}
+              setDarkMode={setDarkMode}
+
+
+              mobileOpen={mobileMenuOpen}
+              setMobileOpen={setMobileMenuOpen}
+            />
+
+            {/* Dynamic Page Content View */}
+            <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-in fade-in">
+              {renderContent()}
+            </main>
+          </div>
+
+          {/* Spotlight Global Search Modal (Ctrl + K) */}
+          <GlobalSearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            setCurrentTab={setCurrentTab}
+          />
+
+        </div>
+      );
+    }
+
+    export default App;
