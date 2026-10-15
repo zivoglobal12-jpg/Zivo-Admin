@@ -30,6 +30,7 @@ import {
   ChevronRight,
   ChevronDown,
   Mail,
+  LayoutTemplate,
   BadgePercent,
   RotateCcw,
   Store,
@@ -141,6 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       label: 'Storefront',
       items: [
+        { tab: 'storefront-content', label: 'Storefront Content', icon: LayoutTemplate },
         { tab: 'buyer-offers', label: 'Home Banners', icon: Tag },
         { tab: 'buyer-coupons', label: 'Coupons', icon: BadgePercent },
         { tab: 'site-pages', label: 'Site Pages & FAQ', icon: FileText },

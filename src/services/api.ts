@@ -1006,3 +1006,64 @@ export const updateSubAdminApi = (id: string, body: { name?: string; isActive?: 
 
 export const deleteSubAdminApi = (id: string) =>
   request(`/admin/sub-admins/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+// ---------------------------------------------------------------------------
+// Storefront copy & imagery (SELL → Storefront → Storefront Content)
+// ---------------------------------------------------------------------------
+
+export interface LinkItem {
+  label: string;
+  href: string;
+}
+
+export interface CopyBlock {
+  eyebrow: string;
+  title: string;
+  description: string;
+}
+
+export interface StorefrontContentData {
+  navigation: { links: LinkItem[] };
+  home: {
+    assurances: Array<{ title: string; body: string }>;
+    collection: CopyBlock;
+    categories: CopyBlock;
+    statement: CopyBlock;
+    howItWorks: { eyebrow: string; title: string; steps: Array<{ title: string; body: string; href: string; hrefLabel: string }> };
+    artists: CopyBlock;
+    justIn: CopyBlock;
+    closing: {
+      eyebrow: string;
+      title: string;
+      body: string;
+      primaryLabel: string;
+      primaryLink: string;
+      secondaryLabel: string;
+      secondaryLink: string;
+    };
+  };
+  advisor: { enabled: boolean; title: string; body: string; ctaLabel: string; ctaLink: string; imageUrl: string };
+  auth: { eyebrow: string; heading: string; body: string; imageUrl: string };
+  footer: {
+    tagline: string;
+    newsletterLabel: string;
+    copyright: string;
+    columns: Array<{ heading: string; links: LinkItem[] }>;
+    legalLinks: LinkItem[];
+  };
+  contact: { topics: string[]; routes: Array<LinkItem & { detail: string }> };
+}
+
+export type StorefrontSection = keyof StorefrontContentData;
+
+export const fetchStorefrontContentApi = () =>
+  request<{ content: StorefrontContentData; defaults: StorefrontContentData; updatedAt: string | null; updatedBy: string }>(
+    '/admin/buyer/content'
+  );
+
+export const saveStorefrontSectionApi = <S extends StorefrontSection>(section: S, body: StorefrontContentData[S] | { reset: true }) =>
+  request<{ section: S; value: StorefrontContentData[S] }>(`/admin/buyer/content/${section}`, { method: 'PUT', body });
+
+/** Uploads a picked file (data URL) to Cloudinary through the backend and returns its https URL. */
+export const uploadImageApi = (image: string, folder = 'storefront') =>
+  request<{ url: string }>('/admin/buyer/uploads', { method: 'POST', body: { image, folder } });

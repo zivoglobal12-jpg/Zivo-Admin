@@ -54,6 +54,7 @@ import {
   StoreSettingsPage,
 } from './pages/BuyerStorePages';
 import { ArticlesPage, SitePagesPage } from './pages/SiteContentPages';
+import { StorefrontContentPage } from './pages/StorefrontContentPage';
 import { PickupManagementPage, PickupDetailsPage } from './pages/LogisticsPages';
 import { WarehouseDashboardPage, WarehouseListPage, WarehouseDetailsPage } from './pages/WarehousePages';
 import { InventoryPage, InventoryDetailsPage } from './pages/InventoryPages';
@@ -310,6 +311,8 @@ export function App() {
           return <SitePagesPage />;
         case 'site-articles':
           return <ArticlesPage />;
+        case 'storefront-content':
+          return <StorefrontContentPage />;
         case 'buyer-admins':
           return <SubAdminsPage />;
 

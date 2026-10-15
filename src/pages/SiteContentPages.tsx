@@ -18,6 +18,7 @@ import { DataTable, Column } from '../components/common/DataTable';
 import { EmptyState } from '../components/common/EmptyState';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { ConfirmationModal, TextInput, Textarea, Toggle } from '../components/forms/FormComponents';
+import { CloudinaryImageField } from '../components/forms/CloudinaryImageField';
 import { ErrorNotice, Panel, formatDateTime } from './BuyerCommercePages';
 import {
   ArticleRow,
@@ -691,9 +692,14 @@ export const ArticlesPage: React.FC = () => {
                 <label className={LABEL}>Author</label>
                 <TextInput value={draft.author} onChange={(val) => setDraft({ ...draft, author: val })} />
               </div>
-              <div className="space-y-1.5">
-                <label className={LABEL}>Cover image URL</label>
-                <TextInput value={draft.coverImageUrl} onChange={(val) => setDraft({ ...draft, coverImageUrl: val })} placeholder="https://…" />
+              <div className="sm:col-span-2">
+                <CloudinaryImageField
+                  label="Cover image"
+                  value={draft.coverImageUrl}
+                  onChange={(url) => setDraft({ ...draft, coverImageUrl: url })}
+                  folder="journal"
+                  hint="Shown on the journal list and at the top of the article."
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <label className={LABEL}>Excerpt</label>

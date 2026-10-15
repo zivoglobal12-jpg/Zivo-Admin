@@ -35,6 +35,7 @@ export const BUYER_TABS: NavigationTab[] = [
   'buyer-offer-queue',
   'buyer-enquiries',
   'buyer-offers',
+  'storefront-content',
   'buyer-coupons',
   'site-pages',
   'site-articles',

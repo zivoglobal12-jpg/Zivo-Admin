@@ -40,6 +40,7 @@ export type NavigationTab =
   | 'site-articles'
   | 'buyer-login'
   | 'buyer-admins'
+  | 'storefront-content'
   | 'purchases'
   | 'purchase-details'
   | 'purchase-approval'
