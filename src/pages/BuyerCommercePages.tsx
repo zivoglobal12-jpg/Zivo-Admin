@@ -63,12 +63,12 @@ interface CommerceNav {
   openOrder: (id: string) => void;
 }
 
-function formatUsd(value?: number | null): string {
+export function formatUsd(value?: number | null): string {
   if (value === undefined || value === null || !Number.isFinite(value)) return '—';
   return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function formatDateTime(value?: string | null): string {
+export function formatDateTime(value?: string | null): string {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
@@ -96,7 +96,7 @@ function addressLine(address?: Record<string, any> | null): string {
   return parts.join(', ');
 }
 
-const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
+export const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
   <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
     <AlertTriangle size={18} className="text-rose-500 shrink-0" />
     <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex-1 leading-relaxed">{message}</p>
@@ -111,7 +111,7 @@ const ErrorNotice: React.FC<{ message: string; onRetry?: () => void }> = ({ mess
   </div>
 );
 
-const Panel: React.FC<{ title: string; children: React.ReactNode; aside?: React.ReactNode }> = ({ title, children, aside }) => (
+export const Panel: React.FC<{ title: string; children: React.ReactNode; aside?: React.ReactNode }> = ({ title, children, aside }) => (
   <section className="rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-card-soft p-5 space-y-4">
     <div className="flex items-center justify-between gap-3">
       <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">{title}</h2>
@@ -121,7 +121,7 @@ const Panel: React.FC<{ title: string; children: React.ReactNode; aside?: React.
   </section>
 );
 
-const KeyValue: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
+export const KeyValue: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <div className="flex items-baseline justify-between gap-4 py-1.5 border-b border-neutral-100 dark:border-zinc-800 last:border-0">
     <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">{label}</span>
     <span className="text-xs font-bold text-neutral-900 dark:text-white text-right">{value}</span>

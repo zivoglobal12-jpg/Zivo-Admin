@@ -44,6 +44,14 @@ import {
 } from './pages/BuyerCommercePages';
 import { ArtworkOfferQueuePage } from './pages/ArtworkOfferQueuePage';
 import { BuyerEnquiriesPage } from './pages/BuyerEnquiriesPage';
+import {
+  BuyerDashboardPage,
+  CouponsPage,
+  NewsletterPage,
+  ReturnsPage,
+  StoreSettingsPage,
+} from './pages/BuyerStorePages';
+import { ArticlesPage, SitePagesPage } from './pages/SiteContentPages';
 import { PickupManagementPage, PickupDetailsPage } from './pages/LogisticsPages';
 import { WarehouseDashboardPage, WarehouseListPage, WarehouseDetailsPage } from './pages/WarehousePages';
 import { InventoryPage, InventoryDetailsPage } from './pages/InventoryPages';
@@ -268,6 +276,20 @@ export function App() {
           return <BuyerEnquiriesPage />;
         case 'buyer-offer-queue':
           return <ArtworkOfferQueuePage />;
+        case 'buyer-dashboard':
+          return <BuyerDashboardPage setCurrentTab={setCurrentTab} openOrder={openCommerceOrder} />;
+        case 'buyer-coupons':
+          return <CouponsPage />;
+        case 'buyer-returns':
+          return <ReturnsPage openOrder={openCommerceOrder} />;
+        case 'buyer-newsletter':
+          return <NewsletterPage />;
+        case 'store-settings':
+          return <StoreSettingsPage />;
+        case 'site-pages':
+          return <SitePagesPage />;
+        case 'site-articles':
+          return <ArticlesPage />;
 
         // Purchases
         case 'purchases':

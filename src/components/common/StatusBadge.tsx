@@ -13,7 +13,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'sm' })
   if (
     [
       'verified', 'active', 'approved', 'purchased', 'paid', 'completed', 'resolved', 'in_stock',
-      'captured', 'delivered', 'confirmed', 'sold', 'handled',
+      'captured', 'delivered', 'confirmed', 'sold', 'handled', 'live', 'published',
     ].includes(s)
   ) {
     styles = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
@@ -29,7 +29,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'sm' })
   } else if (
     [
       'rejected', 'suspended', 'failed', 'refunded', 'high', 'full',
-      'payment_failed', 'partially_refunded', 'cancelled', 'returned', 'expired', 'withdrawn', 'blocked',
+      'payment_failed', 'partially_refunded', 'cancelled', 'returned', 'expired', 'withdrawn', 'blocked', 'used_up',
     ].includes(s)
   ) {
     styles = 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30';

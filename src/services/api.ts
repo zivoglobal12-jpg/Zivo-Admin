@@ -854,3 +854,124 @@ export const deleteArticleApi = (id: string) =>
   request(`/site/admin/articles/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 
+
+// ---------------------------------------------------------------------------
+// Storefront administration: dashboard, coupons, store settings
+// ---------------------------------------------------------------------------
+
+export interface BuyerDashboardData {
+  days: number;
+  totals: {
+    revenueUsd: number;
+    paidOrders: number;
+    averageOrderUsd: number;
+    discountUsd: number;
+    revenueWindowUsd: number;
+    paidOrdersWindow: number;
+    buyers: number;
+    newBuyers: number;
+    newsletter: number;
+  };
+  attention: {
+    awaitingPayment: number;
+    toDispatch: number;
+    returnRequests: number;
+    openOffers: number;
+    newEnquiries: number;
+    liveCoupons: number;
+  };
+  statusCounts: Record<string, number>;
+  series: Array<{ date: string; orders: number; revenueUsd: number }>;
+  topArtworks: Array<{ artworkId: string; title: string; artistName: string; imageUrl?: string; revenueUsd: number }>;
+  recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    status: string;
+    totalUsd: number;
+    promoCode: string;
+    buyer: { name: string; email: string } | null;
+    createdAt: string;
+  }>;
+}
+
+export const fetchBuyerDashboardApi = (days = 30) =>
+  request<BuyerDashboardData>('/admin/buyer/dashboard', { query: { days } });
+
+export interface CouponRow {
+  id: string;
+  code: string;
+  label: string;
+  type: 'percent' | 'flat';
+  value: number;
+  minSubtotalUsd: number;
+  maxDiscountUsd: number;
+  startsAt: string | null;
+  expiresAt: string | null;
+  usageLimit: number;
+  perBuyerLimit: number;
+  isActive: boolean;
+  isPublic: boolean;
+  uses: number;
+  state: 'live' | 'inactive' | 'scheduled' | 'expired' | 'used_up';
+  discountGivenUsd: number;
+  revenueUsd: number;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CouponInput = Partial<
+  Pick<
+    CouponRow,
+    | 'code'
+    | 'label'
+    | 'type'
+    | 'value'
+    | 'minSubtotalUsd'
+    | 'maxDiscountUsd'
+    | 'startsAt'
+    | 'expiresAt'
+    | 'usageLimit'
+    | 'perBuyerLimit'
+    | 'isActive'
+    | 'isPublic'
+  >
+>;
+
+export const fetchCouponsApi = (query: Query = {}) => request<CouponRow[]>('/admin/buyer/coupons', { query });
+
+export const createCouponApi = (body: CouponInput) =>
+  request<CouponRow>('/admin/buyer/coupons', { method: 'POST', body });
+
+export const updateCouponApi = (id: string, body: CouponInput) =>
+  request<CouponRow>(`/admin/buyer/coupons/${encodeURIComponent(id)}`, { method: 'PUT', body });
+
+export const deleteCouponApi = (id: string) =>
+  request(`/admin/buyer/coupons/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+export interface StoreAnnouncement {
+  id?: string;
+  text: string;
+  link: string;
+  isActive: boolean;
+}
+
+export interface StoreSettingsData {
+  usdToInrRate: number | null;
+  envUsdToInrRate: number | null;
+  paymentLimitInr: number;
+  currency: string;
+  paymentsConfigured: boolean;
+  liveKeys: boolean;
+  announcements: StoreAnnouncement[];
+  updatedBy: string;
+  updatedAt: string | null;
+}
+
+export const fetchStoreSettingsApi = () => request<StoreSettingsData>('/admin/buyer/settings');
+
+export const saveStoreSettingsApi = (body: {
+  usdToInrRate?: number | null;
+  paymentLimitInr?: number;
+  announcements?: StoreAnnouncement[];
+}) => request<StoreSettingsData>('/admin/buyer/settings', { method: 'PUT', body });
