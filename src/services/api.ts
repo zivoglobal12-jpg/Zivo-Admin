@@ -41,6 +41,7 @@ export const setAuthToken = (token: string): void => {
 export const removeAuthToken = (): void => {
   localStorage.removeItem('sell_admin_token');
   localStorage.removeItem('sell_admin_user');
+  localStorage.removeItem('sell_admin_workspace');
 };
 
 export const getStoredUser = (): AdminUser | null => {
@@ -60,14 +61,19 @@ export const setStoredUser = (user: AdminUser): void => {
 /**
  * Authenticate Admin User via Node/Express Backend
  */
-export async function loginAdminApi(email: string, password: string): Promise<LoginResponse> {
+/** portal: 'buyer' is the Buyer Admin login page; the backend refuses buyer admins on the main one. */
+export async function loginAdminApi(
+  email: string,
+  password: string,
+  portal: 'main' | 'buyer' = 'main'
+): Promise<LoginResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, portal }),
     });
 
     const data = await response.json();
@@ -975,3 +981,28 @@ export const saveStoreSettingsApi = (body: {
   paymentLimitInr?: number;
   announcements?: StoreAnnouncement[];
 }) => request<StoreSettingsData>('/admin/buyer/settings', { method: 'PUT', body });
+
+// ---------------------------------------------------------------------------
+// Buyer Admin sub-accounts (main admin only)
+// ---------------------------------------------------------------------------
+
+export interface SubAdminRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export const fetchSubAdminsApi = () => request<SubAdminRow[]>('/admin/sub-admins');
+
+export const createSubAdminApi = (body: { name: string; email: string; password: string }) =>
+  request<SubAdminRow>('/admin/sub-admins', { method: 'POST', body });
+
+export const updateSubAdminApi = (id: string, body: { name?: string; isActive?: boolean; password?: string }) =>
+  request<SubAdminRow>(`/admin/sub-admins/${encodeURIComponent(id)}`, { method: 'PUT', body });
+
+export const deleteSubAdminApi = (id: string) =>
+  request(`/admin/sub-admins/${encodeURIComponent(id)}`, { method: 'DELETE' });

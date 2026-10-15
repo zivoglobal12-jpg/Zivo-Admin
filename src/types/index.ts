@@ -38,6 +38,8 @@ export type NavigationTab =
   | 'store-settings'
   | 'site-pages'
   | 'site-articles'
+  | 'buyer-login'
+  | 'buyer-admins'
   | 'purchases'
   | 'purchase-details'
   | 'purchase-approval'

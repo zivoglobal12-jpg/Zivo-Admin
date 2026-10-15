@@ -22,7 +22,9 @@ import { GlobalSearchModal } from './components/common/GlobalSearchModal';
 import { Toaster } from 'sonner';
 
 // Pages
-import { LoginPage, ForgotPasswordPage } from './pages/AuthPages';
+import { LoginPage, ForgotPasswordPage, BuyerLoginPage } from './pages/AuthPages';
+import { SubAdminsPage } from './pages/SubAdminsPage';
+import { BUYER_TABS, getWorkspace } from './services/workspace';
 import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
 import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
@@ -116,6 +118,8 @@ export function App() {
   }, []);
 
   const handleLogout = async () => {
+    // A buyer-workspace session returns to the Buyer login it came from.
+    const backTo: NavigationTab = getWorkspace(adminUser) === 'buyer' ? 'buyer-login' : 'login';
     try {
       await logoutAdminApi();
     } catch (e) {
@@ -123,7 +127,7 @@ export function App() {
     }
     removeAuthToken();
     setAdminUser(null);
-    setCurrentTab('login');
+    setCurrentTab(backTo);
   };
 
   // Selected State for Detail Views
@@ -165,18 +169,34 @@ export function App() {
       }
     }, [darkMode]);
 
+    const workspace = getWorkspace(adminUser);
+
     // Route Protection & Auto-Redirect
     useEffect(() => {
       if (adminUser) {
         if (currentTab === 'login' || currentTab === 'forgot-password') {
-          setCurrentTab('dashboard');
+          setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : 'dashboard');
+        } else if (workspace === 'buyer' && currentTab !== 'buyer-login' && !BUYER_TABS.includes(currentTab)) {
+          // The buyer workspace only has buyer screens; the backend refuses the rest anyway.
+          setCurrentTab('buyer-dashboard');
         }
       } else {
-        if (currentTab !== 'login' && currentTab !== 'forgot-password') {
+        if (currentTab !== 'login' && currentTab !== 'forgot-password' && currentTab !== 'buyer-login') {
           setCurrentTab('login');
         }
       }
-    }, [adminUser, currentTab]);
+    }, [adminUser, currentTab, workspace]);
+
+    // The Buyer login is full screen. Reached while signed in (the sidebar's
+    // Buyer button), signing in there replaces the current session.
+    if (currentTab === 'buyer-login') {
+      return (
+        <>
+          <Toaster position="top-right" richColors />
+          <BuyerLoginPage setCurrentTab={setCurrentTab} onLoginSuccess={(user) => setAdminUser(user)} />
+        </>
+      );
+    }
 
     // Full Screen Auth Pages (No Sidebar/Navbar)
     if (!adminUser) {
@@ -290,6 +310,8 @@ export function App() {
           return <SitePagesPage />;
         case 'site-articles':
           return <ArticlesPage />;
+        case 'buyer-admins':
+          return <SubAdminsPage />;
 
         // Purchases
         case 'purchases':
@@ -406,6 +428,7 @@ export function App() {
             setMobileOpen={setMobileMenuOpen}
             onLogout={handleLogout}
             adminUser={adminUser}
+            workspace={workspace}
           />
 
           {/* Main Container */}

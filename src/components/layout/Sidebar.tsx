@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavigationTab } from '../../types';
 import { AdminUser, getAdminArtworksApi } from '../../services/api';
+import type { Workspace } from '../../services/workspace';
 import { SafeImage } from '../common/SafeImage';
 import { 
   LayoutDashboard, 
@@ -50,6 +51,8 @@ interface SidebarProps {
   setMobileOpen?: (open: boolean) => void;
   onLogout?: () => void;
   adminUser?: AdminUser | null;
+  /** 'buyer' shows only the buyer storefront screens (Buyer Admin sign-in). */
+  workspace?: Workspace;
 }
 
 interface NavGroup {
@@ -71,21 +74,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setMobileOpen,
   onLogout,
   adminUser,
+  workspace = 'main',
 }) => {
+  const isBuyerWorkspace = workspace === 'buyer';
   const [artworkCount, setArtworkCount] = React.useState<number | undefined>(undefined);
   // A section stays open unless the admin collapsed it, so the rail never hides a
   // screen behind an accidental click.
   const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>({});
 
   React.useEffect(() => {
+    // The artwork count belongs to the main panel; a buyer admin may not read it.
+    if (isBuyerWorkspace) return;
     getAdminArtworksApi().then(res => {
       if (res && res.success) {
         setArtworkCount(res.data.length);
       }
     }).catch(console.error);
-  }, []);
+  }, [isBuyerWorkspace]);
 
-  const navGroups: NavGroup[] = [
+  const allGroups: NavGroup[] = [
     {
       label: 'Main',
       items: [
@@ -180,12 +187,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { tab: 'metadata-settings', label: 'System Metadata', icon: Tag },
         { tab: 'security-biometrics', label: 'Security & Biometrics', icon: Lock },
         { tab: 'settings', label: 'Settings', icon: Settings },
+        { tab: 'buyer-admins', label: 'Buyer Admins', icon: ShoppingBag },
         { tab: 'profile', label: 'Admin Profile', icon: User },
         { tab: 'audit-log', label: 'Audit Logs', icon: History },
         { tab: 'error-404', label: 'Error Pages', icon: AlertCircle },
       ],
     },
   ];
+
+  // The buyer workspace keeps only the buyer and storefront sections, plus the
+  // account page for changing the password.
+  const navGroups: NavGroup[] = isBuyerWorkspace
+    ? [
+        ...allGroups.filter((group) => group.label === 'Buyer' || group.label === 'Storefront'),
+        { label: 'Account', items: [{ tab: 'profile', label: 'My Account', icon: User }] },
+      ]
+    : allGroups;
 
   const activeGroupLabel = navGroups.find((group) => group.items.some((item) => item.tab === currentTab))?.label;
 
@@ -213,19 +230,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-zinc-800 shrink-0">
-        <div 
-          onClick={() => handleNavClick('dashboard')} 
+        <div
+          onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : 'dashboard')}
           className="flex items-center gap-3 cursor-pointer select-none"
         >
-          <div className="w-9 h-9 rounded-xl gold-gradient-bg flex items-center justify-center text-white font-bold font-serif text-xl shadow-premium">
-            S
+          <div
+            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold font-serif text-xl shadow-premium ${
+              isBuyerWorkspace ? 'bg-[#4a1d3f] text-amber-200' : 'gold-gradient-bg text-white'
+            }`}
+          >
+            {isBuyerWorkspace ? <ShoppingBag size={18} /> : 'S'}
           </div>
           {!collapsed && (
             <div>
               <h1 className="font-serif font-bold text-xl tracking-tight text-neutral-900 dark:text-white flex items-center gap-1.5">
-                SELL <span className="text-xs font-sans px-1.5 py-0.5 rounded bg-gold-500/10 text-gold-600 dark:text-gold-400 font-semibold border border-gold-500/20">ADMIN</span>
+                SELL{' '}
+                {isBuyerWorkspace ? (
+                  <span className="text-xs font-sans px-1.5 py-0.5 rounded bg-[#4a1d3f] text-amber-100 font-semibold">BUYER</span>
+                ) : (
+                  <span className="text-xs font-sans px-1.5 py-0.5 rounded bg-gold-500/10 text-gold-600 dark:text-gold-400 font-semibold border border-gold-500/20">ADMIN</span>
+                )}
               </h1>
-              <p className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-widest font-medium">Art Acquisition</p>
+              <p className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-widest font-medium">
+                {isBuyerWorkspace ? 'Storefront admin' : 'Art Acquisition'}
+              </p>
             </div>
           )}
         </div>
@@ -252,6 +280,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Buyer workspace entry: opens the Buyer Admin login */}
+      {!isBuyerWorkspace && (
+        <div className="px-3 pt-4 shrink-0">
+          <button
+            onClick={() => handleNavClick('buyer-login')}
+            title="Buyer Admin login"
+            className={`w-full flex items-center gap-3 rounded-xl bg-[#4a1d3f] hover:bg-[#36142e] text-white shadow-premium transition-colors ${
+              collapsed ? 'justify-center p-2.5' : 'px-3 py-2.5'
+            }`}
+          >
+            <ShoppingBag size={18} className="text-amber-200" />
+            {!collapsed && (
+              <span className="flex-1 text-left">
+                <span className="block text-xs font-bold">Buyer</span>
+                <span className="block text-[10px] text-white/60">Storefront admin login</span>
+              </span>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
