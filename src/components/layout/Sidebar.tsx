@@ -31,6 +31,8 @@ import {
   ChevronDown,
   Mail,
   LayoutTemplate,
+  Banknote,
+  CalendarRange,
   BadgePercent,
   RotateCcw,
   Store,
@@ -108,6 +110,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { tab: 'seller-verification', label: 'Verification (KYC)', icon: UserCheck },
         { tab: 'reviewers', label: 'Reviewers', icon: ShieldAlert },
         { tab: 'reviewer-appeals', label: 'Reviewer Appeals', icon: UserCheck },
+      ],
+    },
+    {
+      label: 'Seller Programme',
+      items: [
+        { tab: 'seller-exhibitions', label: 'Exhibitions', icon: CalendarRange },
+      ],
+    },
+    {
+      label: 'Pickup & Seller Payouts',
+      items: [
+        { tab: 'delivery-management', label: 'Delivery', icon: Truck },
+        { tab: 'product-verification', label: 'Product Verification', icon: ClipboardCheck },
+        { tab: 'withdrawal-requests', label: 'Withdrawal Requests', icon: Banknote },
       ],
     },
     {

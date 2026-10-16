@@ -55,6 +55,8 @@ import {
 } from './pages/BuyerStorePages';
 import { ArticlesPage, SitePagesPage } from './pages/SiteContentPages';
 import { StorefrontContentPage } from './pages/StorefrontContentPage';
+import { SellerExhibitionsPage } from './pages/SellerProgramPages';
+import { DeliveryManagementPage, ProductVerificationPage, WithdrawalRequestsPage } from './pages/OpsPages';
 import { PickupManagementPage, PickupDetailsPage } from './pages/LogisticsPages';
 import { WarehouseDashboardPage, WarehouseListPage, WarehouseDetailsPage } from './pages/WarehousePages';
 import { InventoryPage, InventoryDetailsPage } from './pages/InventoryPages';
@@ -311,6 +313,14 @@ export function App() {
           return <SitePagesPage />;
         case 'site-articles':
           return <ArticlesPage />;
+        case 'seller-exhibitions':
+          return <SellerExhibitionsPage />;
+        case 'delivery-management':
+          return <DeliveryManagementPage openVerification={() => setCurrentTab('product-verification')} />;
+        case 'product-verification':
+          return <ProductVerificationPage />;
+        case 'withdrawal-requests':
+          return <WithdrawalRequestsPage />;
         case 'storefront-content':
           return <StorefrontContentPage />;
         case 'buyer-admins':

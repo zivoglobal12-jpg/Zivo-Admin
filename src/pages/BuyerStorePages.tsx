@@ -1032,6 +1032,7 @@ export const StoreSettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<StoreSettingsData | null>(null);
   const [rate, setRate] = useState('');
   const [limit, setLimit] = useState('');
+  const [commission, setCommission] = useState('');
   const [announcements, setAnnouncements] = useState<StoreAnnouncement[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -1046,6 +1047,7 @@ export const StoreSettingsPage: React.FC = () => {
         setSettings(res.data);
         setRate(res.data.usdToInrRate ? String(res.data.usdToInrRate) : '');
         setLimit(res.data.paymentLimitInr ? String(res.data.paymentLimitInr) : '');
+        setCommission(res.data.sellerCommissionPercent ? String(res.data.sellerCommissionPercent) : '');
         setAnnouncements(res.data.announcements);
       } else setError(res.message || 'Store settings could not be loaded');
     });
@@ -1059,6 +1061,7 @@ export const StoreSettingsPage: React.FC = () => {
     const res = await saveStoreSettingsApi({
       usdToInrRate: rate.trim() ? Number(rate) : null,
       paymentLimitInr: Number(limit) || 0,
+      sellerCommissionPercent: Number(commission) || 0,
       announcements: announcements.filter((a) => a.text.trim()),
     });
     setIsSaving(false);
@@ -1105,9 +1108,10 @@ export const StoreSettingsPage: React.FC = () => {
                 placeholder={settings.envUsdToInrRate ? `${settings.envUsdToInrRate} (from backend .env)` : 'e.g. 95.2'}
               />
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Prices are listed in USD; Razorpay charges INR at this rate.
-                {effectiveRate ? ` A $1,000 artwork is charged ${formatInr(1000 * effectiveRate)}.` : ''} Leave empty to use the
-                backend USD_TO_INR_RATE.
+                Sellers price their artworks in rupees; the buyer website shows dollars converted at this rate, and Razorpay
+                charges the buyer in rupees at the same rate.
+                {effectiveRate ? ` A ₹1,00,000 artwork shows as $${Math.round(100000 / effectiveRate).toLocaleString('en-US')}.` : ''} Leave
+                empty to use the backend USD_TO_INR_RATE. Without any rate the buyer website cannot show prices.
               </p>
             </div>
             <div className="space-y-1.5">
@@ -1117,6 +1121,17 @@ export const StoreSettingsPage: React.FC = () => {
                 Set this to your Razorpay account per-transaction limit. Orders above it are stopped before payment with a
                 contact-Kalivo message instead of a gateway error.
                 {Number(limit) && effectiveRate ? ` That is about ${formatUsd(Number(limit) / effectiveRate)} at the current rate.` : ''}
+              </p>
+            </div>
+          </Panel>
+
+          <Panel title="Seller commission">
+            <div className="space-y-1.5">
+              <label className={LABEL}>Kalivo's commission on each sale (%)</label>
+              <TextInput type="number" value={commission} onChange={setCommission} placeholder="0" />
+              <p className="text-[11px] text-neutral-400 leading-relaxed">
+                Taken from every sale before it reaches the seller's wallet. Sellers see the fee on each sale in their app.
+                {Number(commission) ? ` On a ₹1,00,000 sale the seller receives ₹${(100000 * (1 - Number(commission) / 100)).toLocaleString('en-IN')}.` : ''}
               </p>
             </div>
           </Panel>

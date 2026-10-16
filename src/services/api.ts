@@ -8,7 +8,7 @@ const getAdminApiBaseUrl = () => {
   return 'http://localhost:5000/api';
 };
 
-const API_BASE_URL = getAdminApiBaseUrl();
+export const API_BASE_URL = getAdminApiBaseUrl();
 
 export interface AdminUser {
   id?: string;
@@ -988,6 +988,7 @@ export interface StoreSettingsData {
   usdToInrRate: number | null;
   envUsdToInrRate: number | null;
   paymentLimitInr: number;
+  sellerCommissionPercent: number;
   currency: string;
   paymentsConfigured: boolean;
   liveKeys: boolean;
@@ -1001,6 +1002,7 @@ export const fetchStoreSettingsApi = () => request<StoreSettingsData>('/admin/bu
 export const saveStoreSettingsApi = (body: {
   usdToInrRate?: number | null;
   paymentLimitInr?: number;
+  sellerCommissionPercent?: number;
   announcements?: StoreAnnouncement[];
 }) => request<StoreSettingsData>('/admin/buyer/settings', { method: 'PUT', body });
 
@@ -1089,3 +1091,58 @@ export const saveStorefrontSectionApi = <S extends StorefrontSection>(section: S
 /** Uploads a picked file (data URL) to Cloudinary through the backend and returns its https URL. */
 export const uploadImageApi = (image: string, folder = 'storefront') =>
   request<{ url: string }>('/admin/buyer/uploads', { method: 'POST', body: { image, folder } });
+
+// ---------------------------------------------------------------------------
+// Seller programme: exhibitions (main admin)
+// ---------------------------------------------------------------------------
+
+export interface AdminExhibition {
+  id: string;
+  title: string;
+  theme: string;
+  description: string;
+  venue: string;
+  curatorName: string;
+  coverImageUrl: string;
+  startsAt: string;
+  endsAt: string;
+  submissionDeadline: string | null;
+  minPrice: number;
+  maxEntriesPerSeller: number;
+  isPublished: boolean;
+  phase: 'upcoming' | 'live' | 'completed';
+  acceptsEntries: boolean;
+  entryCounts: { pending: number; accepted: number; rejected: number };
+  createdAt: string;
+}
+
+export interface AdminExhibitionEntry {
+  id: string;
+  status: 'pending' | 'accepted' | 'rejected';
+  note: string;
+  submittedAt: string;
+  decidedAt: string | null;
+  artwork: { id: string; title: string; artistName: string; imageUrl: string; price: number; status: string; category: string } | null;
+  seller: { id: string; name: string; email: string; city?: string; state?: string } | null;
+}
+
+export const fetchAdminExhibitionsApi = () => request<AdminExhibition[]>('/admin/seller-ops/exhibitions');
+
+export const saveExhibitionApi = (id: string | null, body: Record<string, unknown>) =>
+  id
+    ? request<AdminExhibition>(`/admin/seller-ops/exhibitions/${encodeURIComponent(id)}`, { method: 'PUT', body })
+    : request<AdminExhibition>('/admin/seller-ops/exhibitions', { method: 'POST', body });
+
+export const deleteExhibitionApi = (id: string) =>
+  request(`/admin/seller-ops/exhibitions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+export const fetchExhibitionEntriesApi = (id: string) =>
+  request<AdminExhibitionEntry[]>(`/admin/seller-ops/exhibitions/${encodeURIComponent(id)}/entries`);
+
+export const decideExhibitionEntryApi = (id: string, entryId: string, status: string, note?: string) =>
+  request(`/admin/seller-ops/exhibitions/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, {
+    method: 'PUT',
+    body: { status, note },
+  });
+
+// Seller withdrawals moved to services/opsApi.ts (WithdrawalRequest).
