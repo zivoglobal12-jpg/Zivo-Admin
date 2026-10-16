@@ -451,7 +451,8 @@ export const ReviewerAppealsPage: React.FC<ReviewerPagesProps> = ({ setCurrentTa
             employeeId: r.employeeId,
             name: r.name,
             email: r.email,
-            city: r.city || r.location,
+            // 'New Delhi HQ' was a database default, not anything the applicant entered.
+            city: r.city || (r.location && r.location !== 'New Delhi HQ' ? r.location : ''),
             state: r.state || '',
             address: r.address || '',
             avatar: r.avatarUrl || '',
@@ -501,8 +502,8 @@ export const ReviewerAppealsPage: React.FC<ReviewerPagesProps> = ({ setCurrentTa
       header: 'Location',
       accessor: (r) => (
         <div>
-          <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{r.city || 'N/A'}</p>
-          <p className="text-[10px] text-neutral-500">{r.state || 'N/A'}</p>
+          <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">{r.city || 'Not provided'}</p>
+          {r.state ? <p className="text-[10px] text-neutral-500">{r.state}</p> : null}
         </div>
       ),
     },
@@ -583,12 +584,14 @@ export const ReviewerAppealsPage: React.FC<ReviewerPagesProps> = ({ setCurrentTa
         onConfirm={async () => {
            if (banningReviewer) {
              const res = await updateReviewerStatusApi(banningReviewer.id, appealAction);
-             if (res.success) {
-                toast.success('Appeal updated successfully');
-                fetchReviewers();
+             if (res.success || res?._id || res?.data?._id) {
+                toast.success(`Appeal ${appealAction === 'active' ? 'approved' : 'rejected'} successfully`);
              } else {
-                toast.error('Failed to update appeal');
+                // The server may have applied the change even when its reply was lost
+                // (a slow or cut-off response), so the list below is re-read either way.
+                toast.error(res?.message || 'The server did not confirm the change. The list has been refreshed — check the request’s status.');
              }
+             fetchReviewers();
            }
            setBanningReviewer(null);
         }}
@@ -604,11 +607,11 @@ export const ReviewerAppealsPage: React.FC<ReviewerPagesProps> = ({ setCurrentTa
         onConfirm={async () => {
            if (deletingReviewer) {
              const res = await deleteReviewerApi(deletingReviewer.id);
-             if (res.success) {
-                toast.success('Appeal deleted');
+             if (res.success || res?.message === 'Reviewer removed') {
+                toast.success('Appeal deleted successfully');
                 fetchReviewers();
              } else {
-                toast.error('Failed to delete appeal');
+                toast.error(res?.message || 'Failed to delete appeal');
              }
            }
            setDeletingReviewer(null);

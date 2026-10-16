@@ -339,19 +339,41 @@ export async function getAllReviewersApi() {
 }
 
 export async function updateReviewerStatusApi(id: string, status: string) {
-  const token = getStoredToken();
-  const response = await fetch(`${API_BASE_URL}/admin/reviewers/${id}/status`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ status }),
-  });
-  return response.json();
+  try {
+    const token = getStoredToken();
+    const response = await fetch(`${API_BASE_URL}/admin/reviewers/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
+    });
+    const data = await response.json().catch(() => ({}));
+    const success = response.ok && data.success !== false;
+    return {
+      ...data,
+      success,
+      // A non-JSON reply (a gateway timeout page, for instance) carries no message of its own.
+      message: data.message || (success ? '' : `The server replied with status ${response.status}. The change may still have been applied.`),
+    };
+  } catch (error: any) {
+    return { success: false, message: error?.message || 'Network error' };
+  }
 }
 
 export async function deleteReviewerApi(id: string) {
-  const token = getStoredToken();
-  const response = await fetch(`${API_BASE_URL}/admin/reviewers/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
-  return response.json();
+  try {
+    const token = getStoredToken();
+    const response = await fetch(`${API_BASE_URL}/admin/reviewers/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await response.json().catch(() => ({}));
+    return {
+      success: response.ok && data.success !== false,
+      ...data,
+    };
+  } catch (error: any) {
+    return { success: false, message: error?.message || 'Network error' };
+  }
 }
 
 export async function getAssignmentsHistoryApi() {
