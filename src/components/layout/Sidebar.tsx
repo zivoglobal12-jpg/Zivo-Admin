@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationTab } from '../../types';
 import { AdminUser, getAdminArtworksApi } from '../../services/api';
-import { OWNER_TABS, type Workspace } from '../../services/workspace';
+import { BUYER_GROUPS, OWNER_TABS, type Workspace } from '../../services/workspace';
 import { SafeImage } from '../common/SafeImage';
 import { 
   LayoutDashboard, 
@@ -57,6 +57,8 @@ interface SidebarProps {
   adminUser?: AdminUser | null;
   /** 'buyer' shows only the buyer storefront screens (Buyer Admin sign-in). */
   workspace?: Workspace;
+  /** Main admin only: jump between the main panel and the buyer panel without signing in again. */
+  onSwitchWorkspace?: (workspace: Workspace) => void;
 }
 
 interface NavGroup {
@@ -79,8 +81,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
   adminUser,
   workspace = 'main',
+  onSwitchWorkspace,
 }) => {
   const isBuyerWorkspace = workspace === 'buyer';
+  const isOwner = !adminUser?.role || adminUser.role === 'superadmin';
   const [artworkCount, setArtworkCount] = React.useState<number | undefined>(undefined);
   // A section stays open unless the admin collapsed it, so the rail never hides a
   // screen behind an accidental click.
@@ -220,12 +224,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // An employee sees only the pages the main admin gave them, plus their account.
   const isEmployee = adminUser?.role === 'employee';
   const employeeTabs = new Set(adminUser?.allowedTabs || []);
-  const isOwner = !adminUser?.role || adminUser.role === 'superadmin';
+
+  // The main admin manages buyer admin accounts from the buyer panel.
+  const buyerAccountItems: NavGroup['items'] = isOwner
+    ? [{ tab: 'buyer-admins', label: 'Buyer Admins', icon: ShoppingBag }, { tab: 'profile', label: 'My Account', icon: User }]
+    : [{ tab: 'profile', label: 'My Account', icon: User }];
 
   const navGroups: NavGroup[] = isBuyerWorkspace
     ? [
-        ...allGroups.filter((group) => group.label === 'Buyer' || group.label === 'Storefront'),
-        { label: 'Account', items: [{ tab: 'profile', label: 'My Account', icon: User }] },
+        ...allGroups.filter((group) => BUYER_GROUPS.includes(group.label)),
+        { label: 'Account', items: buyerAccountItems },
       ]
     : isEmployee
       ? [
@@ -235,7 +243,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           { label: 'Account', items: [{ tab: 'profile', label: 'My Account', icon: User }] },
         ]
       : isOwner
-        ? allGroups
+        ? // Buyer things live in the buyer panel, not in the main admin menu.
+          allGroups
+            .filter((group) => !BUYER_GROUPS.includes(group.label))
+            .map((group) => ({ ...group, items: group.items.filter((item) => item.tab !== 'buyer-admins') }))
         : allGroups.map((group) => ({ ...group, items: group.items.filter((item) => !OWNER_TABS.includes(item.tab)) }));
 
   const activeGroupLabel = navGroups.find((group) => group.items.some((item) => item.tab === currentTab))?.label;
@@ -315,12 +326,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Buyer workspace entry: opens the Buyer Admin login */}
+      {/* Main admin: switch straight into the buyer panel (no second sign-in) */}
       {!isBuyerWorkspace && !isEmployee && (
         <div className="px-3 pt-4 shrink-0">
           <button
-            onClick={() => handleNavClick('buyer-login')}
-            title="Buyer Admin login"
+            onClick={() => {
+              if (isOwner && onSwitchWorkspace) {
+                onSwitchWorkspace('buyer');
+                if (setMobileOpen) setMobileOpen(false);
+              } else handleNavClick('buyer-login');
+            }}
+            title="Open the buyer panel"
             className={`w-full flex items-center gap-3 rounded-xl bg-[#4a1d3f] hover:bg-[#36142e] text-white shadow-premium transition-colors ${
               collapsed ? 'justify-center p-2.5' : 'px-3 py-2.5'
             }`}
@@ -329,7 +345,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {!collapsed && (
               <span className="flex-1 text-left">
                 <span className="block text-xs font-bold">Buyer</span>
-                <span className="block text-[10px] text-white/60">Storefront admin login</span>
+                <span className="block text-[10px] text-white/60">Open buyer panel</span>
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Main admin inside the buyer panel: back to the main admin */}
+      {isBuyerWorkspace && isOwner && onSwitchWorkspace && (
+        <div className="px-3 pt-4 shrink-0">
+          <button
+            onClick={() => {
+              onSwitchWorkspace('main');
+              if (setMobileOpen) setMobileOpen(false);
+            }}
+            title="Back to the main admin"
+            className={`w-full flex items-center gap-3 rounded-xl gold-gradient-bg text-white shadow-premium transition-opacity hover:opacity-90 ${
+              collapsed ? 'justify-center p-2.5' : 'px-3 py-2.5'
+            }`}
+          >
+            <LayoutDashboard size={18} />
+            {!collapsed && (
+              <span className="flex-1 text-left">
+                <span className="block text-xs font-bold">Main admin</span>
+                <span className="block text-[10px] text-white/70">Back to the full panel</span>
               </span>
             )}
           </button>

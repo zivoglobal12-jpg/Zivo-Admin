@@ -34,6 +34,9 @@ export function employeeHome(user: AdminUser | null): NavigationTab {
   return (tabs[0] as NavigationTab) || 'profile';
 }
 
+/** Groups that live only in the buyer workspace for the main admin. */
+export const BUYER_GROUPS = ['Buyer', 'Storefront'];
+
 /** Screens only the main admin has. */
 export const OWNER_TABS: NavigationTab[] = ['create-employee', 'buyer-admins'];
 

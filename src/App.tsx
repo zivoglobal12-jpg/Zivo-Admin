@@ -24,7 +24,7 @@ import { Toaster } from 'sonner';
 // Pages
 import { LoginPage, ForgotPasswordPage, BuyerLoginPage } from './pages/AuthPages';
 import { SubAdminsPage } from './pages/SubAdminsPage';
-import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, isEmployee } from './services/workspace';
+import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, isEmployee, setWorkspace, type Workspace } from './services/workspace';
 import { EmployeesPage } from './pages/EmployeesPage';
 import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
@@ -123,7 +123,9 @@ export function App() {
 
   const handleLogout = async () => {
     // A buyer-workspace session returns to the Buyer login it came from.
-    const backTo: NavigationTab = getWorkspace(adminUser) === 'buyer' ? 'buyer-login' : 'login';
+    // A buyer admin returns to the Buyer login; the main admin to the main login.
+    const backTo: NavigationTab = adminUser?.role === 'buyer_admin' ? 'buyer-login' : 'login';
+    setWorkspace('main');
     try {
       await logoutAdminApi();
     } catch (e) {
@@ -173,7 +175,16 @@ export function App() {
       }
     }, [darkMode]);
 
+    // Bumped to re-render when the main admin switches panels (the choice is kept in localStorage).
+    const [, setWorkspaceVersion] = useState(0);
     const workspace = getWorkspace(adminUser);
+    const isOwner = !!adminUser && (!adminUser.role || adminUser.role === 'superadmin');
+
+    const switchWorkspace = (next: Workspace) => {
+      setWorkspace(next);
+      setWorkspaceVersion((v) => v + 1);
+      setCurrentTab(next === 'buyer' ? 'buyer-dashboard' : 'dashboard');
+    };
 
     // Route Protection & Auto-Redirect
     useEffect(() => {
@@ -185,7 +196,16 @@ export function App() {
           setCurrentTab(employeeHome(adminUser));
         } else if (adminUser.role === 'buyer_admin' && OWNER_TABS.includes(currentTab)) {
           setCurrentTab('buyer-dashboard');
-        } else if (workspace === 'buyer' && currentTab !== 'buyer-login' && !BUYER_TABS.includes(currentTab)) {
+        } else if (isOwner && workspace === 'main' && currentTab !== 'profile' && (BUYER_TABS.includes(currentTab) || currentTab === 'buyer-admins')) {
+          // Buyer screens belong to the buyer panel: open it there.
+          setWorkspace('buyer');
+          setWorkspaceVersion((v) => v + 1);
+        } else if (
+          workspace === 'buyer' &&
+          currentTab !== 'buyer-login' &&
+          !BUYER_TABS.includes(currentTab) &&
+          !(isOwner && currentTab === 'buyer-admins')
+        ) {
           // The buyer workspace only has buyer screens; the backend refuses the rest anyway.
           setCurrentTab('buyer-dashboard');
         }
@@ -450,6 +470,7 @@ export function App() {
             onLogout={handleLogout}
             adminUser={adminUser}
             workspace={workspace}
+            onSwitchWorkspace={switchWorkspace}
           />
 
           {/* Main Container */}
