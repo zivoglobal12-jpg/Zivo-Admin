@@ -63,6 +63,9 @@ interface SidebarProps {
 
 interface NavGroup {
   label: string;
+  /** Shown as a dropdown that starts closed (opens itself when one of its pages is active). */
+  dropdown?: boolean;
+  icon?: React.ElementType;
   items: {
     tab: NavigationTab;
     label: string;
@@ -108,40 +111,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { tab: 'operations', label: 'Operations', icon: Activity, badge: '5 New' },
       ],
     },
+    // Everything about sellers: accounts, KYC, exhibitions, collecting their art, paying them.
     {
-      label: 'People',
+      label: 'Seller',
+      dropdown: true,
+      icon: Users,
       items: [
         { tab: 'sellers', label: 'Sellers', icon: Users },
         { tab: 'seller-verification', label: 'Verification (KYC)', icon: UserCheck },
-        { tab: 'reviewers', label: 'Reviewers', icon: ShieldAlert },
-        { tab: 'reviewer-appeals', label: 'Reviewer Appeals', icon: UserCheck },
-      ],
-    },
-    {
-      label: 'Seller Programme',
-      items: [
         { tab: 'seller-exhibitions', label: 'Exhibitions', icon: CalendarRange },
-      ],
-    },
-    {
-      label: 'Pickup & Seller Payouts',
-      items: [
-        { tab: 'delivery-management', label: 'Delivery', icon: Truck },
+        { tab: 'delivery-management', label: 'Delivery (Pickups)', icon: Truck },
         { tab: 'product-verification', label: 'Product Verification', icon: ClipboardCheck },
         { tab: 'withdrawal-requests', label: 'Withdrawal Requests', icon: Banknote },
       ],
     },
+    // Everything about reviewers.
     {
-      label: 'Artwork Management',
+      label: 'Reviewer',
+      dropdown: true,
+      icon: ShieldAlert,
+      items: [
+        { tab: 'reviewers', label: 'Reviewers', icon: ShieldAlert },
+        { tab: 'reviewer-appeals', label: 'Reviewer Appeals', icon: UserCheck },
+      ],
+    },
+    // Where sellers and reviewers meet: artworks under review, pricing, offers, negotiation.
+    {
+      label: 'SellerReviewerConnect',
+      dropdown: true,
+      icon: Palette,
       items: [
         { tab: 'artwork-gallery', label: 'Artwork Gallery', icon: Palette, badge: artworkCount },
         { tab: 'artwork-table', label: 'Artwork Table', icon: FileText },
         { tab: 'reviews-dashboard', label: 'Reviews', icon: ClipboardCheck },
-      ],
-    },
-    {
-      label: 'Pricing & Deals',
-      items: [
         { tab: 'pricing-dashboard', label: 'Pricing Engine', icon: DollarSign },
         { tab: 'offers', label: 'Artwork Offers', icon: Tag },
         { tab: 'negotiation-center', label: 'Negotiations', icon: MessageSquare },
@@ -253,11 +255,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   React.useEffect(() => {
     if (!activeGroupLabel) return;
-    setOpenGroups((prev) => (prev[activeGroupLabel] === false ? { ...prev, [activeGroupLabel]: true } : prev));
+    setOpenGroups((prev) => (prev[activeGroupLabel] === true ? prev : { ...prev, [activeGroupLabel]: true }));
   }, [activeGroupLabel]);
 
   const toggleSection = (label: string) => {
-    setOpenGroups((prev) => ({ ...prev, [label]: !(prev[label] ?? true) }));
+    const startsOpen = !navGroups.find((g) => g.label === label)?.dropdown;
+    setOpenGroups((prev) => ({ ...prev, [label]: !(prev[label] ?? startsOpen) }));
   };
 
   const handleNavClick = (tab: NavigationTab) => {
@@ -379,11 +382,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {navGroups.map((group, gIdx) => {
-          const isOpen = collapsed || (openGroups[group.label] ?? true);
+          const isOpen = collapsed || (openGroups[group.label] ?? !group.dropdown);
+          const GroupIcon = group.icon;
+          const hasActive = group.items.some((item) => item.tab === currentTab);
 
           return (
             <div key={gIdx} className="space-y-1">
-              {!collapsed && (
+              {!collapsed && group.dropdown ? (
+                <button
+                  onClick={() => toggleSection(group.label)}
+                  aria-expanded={isOpen}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                    hasActive || isOpen
+                      ? 'border-gold-500/50 bg-gold-500/5 text-neutral-900 dark:text-white'
+                      : 'border-neutral-200 dark:border-zinc-800 text-neutral-700 dark:text-neutral-300 hover:border-gold-500/50'
+                  }`}
+                >
+                  {GroupIcon ? <GroupIcon size={16} className="shrink-0 text-gold-600" /> : null}
+                  <span className="flex-1 text-left truncate">{group.label}</span>
+                  <span className="text-[10px] font-semibold text-neutral-400">{group.items.length}</span>
+                  <ChevronDown size={14} className={`shrink-0 transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
+                </button>
+              ) : !collapsed && (
                 <button
                   onClick={() => toggleSection(group.label)}
                   aria-expanded={isOpen}
@@ -396,7 +416,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   />
                 </button>
               )}
-              {isOpen && group.items.map((item) => {
+              {isOpen && (
+              <div className={group.dropdown && !collapsed ? 'ml-3 pl-2 border-l border-neutral-200 dark:border-zinc-800 space-y-1' : 'space-y-1'}>
+              {group.items.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.tab;
 
@@ -427,6 +449,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
               );
             })}
+              </div>
+              )}
             </div>
           );
         })}
