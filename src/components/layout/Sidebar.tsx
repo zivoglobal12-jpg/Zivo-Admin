@@ -108,6 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Main',
       items: [
         { tab: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { tab: 'products', label: 'Products', icon: Package },
         { tab: 'operations', label: 'Operations', icon: Activity, badge: '5 New' },
       ],
     },

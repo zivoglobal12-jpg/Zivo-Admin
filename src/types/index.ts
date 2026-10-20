@@ -44,6 +44,7 @@ export type NavigationTab =
   | 'seller-exhibitions'
   | 'delivery-management'
   | 'create-employee'
+  | 'products'
   | 'product-verification'
   | 'withdrawal-requests'
   | 'purchases'
