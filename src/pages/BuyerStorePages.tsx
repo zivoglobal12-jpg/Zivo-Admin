@@ -44,6 +44,7 @@ import {
   fetchStoreSettingsApi,
   refundCommerceOrderApi,
   saveStoreSettingsApi,
+  refreshLiveRateApi,
   updateCommerceOrderStatusApi,
   updateCouponApi,
 } from '../services/api';
@@ -1031,6 +1032,8 @@ export const ReturnsPage: React.FC<{ openOrder: (id: string) => void }> = ({ ope
 export const StoreSettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<StoreSettingsData | null>(null);
   const [rate, setRate] = useState('');
+  const [rateMode, setRateMode] = useState<'live' | 'manual'>('live');
+  const [refreshing, setRefreshing] = useState(false);
   const [limit, setLimit] = useState('');
   const [commission, setCommission] = useState('');
   const [announcements, setAnnouncements] = useState<StoreAnnouncement[]>([]);
@@ -1046,6 +1049,7 @@ export const StoreSettingsPage: React.FC = () => {
       if (res.success && res.data) {
         setSettings(res.data);
         setRate(res.data.usdToInrRate ? String(res.data.usdToInrRate) : '');
+        setRateMode(res.data.rateMode === 'manual' ? 'manual' : 'live');
         setLimit(res.data.paymentLimitInr ? String(res.data.paymentLimitInr) : '');
         setCommission(res.data.sellerCommissionPercent ? String(res.data.sellerCommissionPercent) : '');
         setAnnouncements(res.data.announcements);
@@ -1060,6 +1064,7 @@ export const StoreSettingsPage: React.FC = () => {
     setIsSaving(true);
     const res = await saveStoreSettingsApi({
       usdToInrRate: rate.trim() ? Number(rate) : null,
+      rateMode,
       paymentLimitInr: Number(limit) || 0,
       sellerCommissionPercent: Number(commission) || 0,
       announcements: announcements.filter((a) => a.text.trim()),
@@ -1074,7 +1079,19 @@ export const StoreSettingsPage: React.FC = () => {
     toast.success('Store settings saved — the storefront picks them up within a minute');
   };
 
-  const effectiveRate = Number(rate) || settings?.envUsdToInrRate || 0;
+  const effectiveRate =
+    rateMode === 'live'
+      ? settings?.liveUsdToInrRate || settings?.effectiveRate || 0
+      : Number(rate) || settings?.envUsdToInrRate || 0;
+
+  const refreshRate = async () => {
+    setRefreshing(true);
+    const res = await refreshLiveRateApi();
+    setRefreshing(false);
+    if (!res.success || !res.data) return toast.error(res.message || 'The live rate could not be fetched');
+    setSettings(res.data);
+    toast.success(res.message || 'Live rate updated');
+  };
   const updateAnnouncement = (index: number, patch: Partial<StoreAnnouncement>) =>
     setAnnouncements((list) => list.map((a, i) => (i === index ? { ...a, ...patch } : a)));
 
@@ -1099,8 +1116,38 @@ export const StoreSettingsPage: React.FC = () => {
                   : 'Razorpay keys are missing on the backend — checkout cannot take payments.'}
               </span>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label className={LABEL}>USD → INR rate</label>
+              <div className="flex gap-2">
+                {(['live', 'manual'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setRateMode(m)}
+                    className={`flex-1 px-3 py-2 rounded-xl border text-xs font-bold ${
+                      rateMode === m ? 'border-gold-500 bg-gold-500/10 text-gold-700 dark:text-gold-400' : 'border-neutral-200 dark:border-zinc-800 text-neutral-500'
+                    }`}
+                  >
+                    {m === 'live' ? 'Live market rate' : 'Fixed rate'}
+                  </button>
+                ))}
+              </div>
+
+              {rateMode === 'live' ? (
+                <div className="rounded-xl border border-neutral-200 dark:border-zinc-800 p-3 space-y-1">
+                  <p className="text-sm font-bold text-neutral-900 dark:text-white">
+                    {settings.liveUsdToInrRate ? `1 USD = ₹${settings.liveUsdToInrRate.toLocaleString('en-IN', { maximumFractionDigits: 4 })}` : 'Not fetched yet'}
+                  </p>
+                  <p className="text-[11px] text-neutral-500">
+                    {settings.liveRateSource ? `${settings.liveRateSource} · ` : ''}
+                    {settings.liveRateUpdatedAt ? `updated ${new Date(settings.liveRateUpdatedAt).toLocaleString('en-GB')}` : 'refreshes automatically every hour'}
+                  </p>
+                  <button type="button" onClick={refreshRate} disabled={refreshing} className="text-[11px] font-bold text-gold-600 disabled:opacity-50">
+                    {refreshing ? 'Fetching…' : 'Refresh now'}
+                  </button>
+                </div>
+              ) : null}
+
               <TextInput
                 type="number"
                 value={rate}
@@ -1108,11 +1155,21 @@ export const StoreSettingsPage: React.FC = () => {
                 placeholder={settings.envUsdToInrRate ? `${settings.envUsdToInrRate} (from backend .env)` : 'e.g. 95.2'}
               />
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Sellers price their artworks in rupees; the buyer website shows dollars converted at this rate, and Razorpay
-                charges the buyer in rupees at the same rate.
-                {effectiveRate ? ` A ₹1,00,000 artwork shows as $${Math.round(100000 / effectiveRate).toLocaleString('en-US')}.` : ''} Leave
-                empty to use the backend USD_TO_INR_RATE. Without any rate the buyer website cannot show prices.
+                Sellers price in rupees; the buyer website shows exact dollars (to the cent) at this rate, and Razorpay charges the
+                buyer in rupees at the same rate.
+                {rateMode === 'live'
+                  ? ' Live mode uses the daily market reference rate (refreshed every hour); the number above is only a fallback if the rate feed is unreachable.'
+                  : ' Fixed mode always uses the number above.'}
+                {effectiveRate
+                  ? ` A ₹1,00,000 artwork shows as $${(100000 / effectiveRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`
+                  : ''}
               </p>
+              {settings.effectiveRate ? (
+                <p className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-300">
+                  In use now: 1 USD = ₹{settings.effectiveRate.toLocaleString('en-IN', { maximumFractionDigits: 4 })}
+                  {settings.effectiveRateSource ? ` (${settings.effectiveRateSource})` : ''}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-1.5">
               <label className={LABEL}>Largest online payment (INR)</label>

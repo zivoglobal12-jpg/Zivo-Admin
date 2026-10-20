@@ -48,6 +48,11 @@ const STAGE_BADGE: Record<ProductStage, string> = {
   rejected: 'bg-rose-500/10 text-rose-600',
 };
 
+/** Exact dollars to the cent, e.g. $5.46. */
+function usd(value: number | null | undefined) {
+  return `$${(Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 function inr(value: number | null | undefined) {
   return `₹${Math.round(Number(value) || 0).toLocaleString('en-IN')}`;
 }
@@ -184,7 +189,7 @@ export const ProductsPage: React.FC = () => {
                   {p.sellingPriceInr ? (
                     <>
                       <span className="text-sm font-bold text-neutral-900 dark:text-white">{inr(p.sellingPriceInr)}</span>
-                      {p.sellingPriceUsd ? <span className="text-[11px] text-neutral-500">${p.sellingPriceUsd}</span> : null}
+                      {p.sellingPriceUsd ? <span className="text-[11px] text-neutral-500">{usd(p.sellingPriceUsd)}</span> : null}
                     </>
                   ) : (
                     <span className="text-[11px] font-semibold text-amber-600">No selling price yet</span>
@@ -273,7 +278,14 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
   const images = [p.imageUrl, ...(p.additionalImages || [])].filter(Boolean);
   const rate = p.pricing.usdToInrRate;
   const priceNum = Math.round(Number(price) || 0);
-  const usdPreview = rate && priceNum ? Math.max(Math.round(priceNum / rate), 1) : null;
+  const usdPreview = rate && priceNum ? Math.max(Math.round((priceNum / rate) * 100) / 100, 0.01) : null;
+  const rateLabel = rate
+    ? `1 USD = ₹${rate.toLocaleString('en-IN', { maximumFractionDigits: 4 })} · ${
+        p.pricing.rateMode === 'manual' ? 'fixed rate' : 'live market rate'
+      }${p.pricing.rateSource ? ` (${p.pricing.rateSource})` : ''}${
+        p.pricing.rateUpdatedAt ? `, updated ${formatDateTime(p.pricing.rateUpdatedAt)}` : ''
+      }`
+    : 'No exchange rate available';
   const margin = priceNum ? priceNum - p.pricing.agreedInr : 0;
   const canPrice = p.status === 'active';
   const priceSaved = p.storefront.priceInr > 0 && p.storefront.priceInr === priceNum;
@@ -446,7 +458,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
               </div>
               {priceNum ? (
                 <p className="text-[11px] text-neutral-500">
-                  Buyers see {usdPreview ? <b>${usdPreview}</b> : 'the dollar price'} {rate ? `(₹${rate}/USD)` : ''} · margin{' '}
+                  Buyers see {usdPreview ? <b className="text-neutral-900 dark:text-white">{usd(usdPreview)}</b> : 'the dollar price'} · margin{' '}
                   <b className={margin >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
                     {margin >= 0 ? '+' : '−'}
                     {inr(Math.abs(margin))}
@@ -454,6 +466,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                   {p.pricing.agreedInr ? `(${Math.round((margin / p.pricing.agreedInr) * 100)}%)` : ''}
                 </p>
               ) : null}
+              <p className="text-[10px] text-neutral-400">{rateLabel}</p>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}

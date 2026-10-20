@@ -990,6 +990,14 @@ export interface StoreAnnouncement {
 export interface StoreSettingsData {
   usdToInrRate: number | null;
   envUsdToInrRate: number | null;
+  /** 'live' = market rate refreshed hourly (default); 'manual' = always usdToInrRate. */
+  rateMode: 'live' | 'manual';
+  liveUsdToInrRate: number | null;
+  liveRateUpdatedAt: string | null;
+  liveRateSource: string;
+  /** The rate prices and checkout use right now, and where it came from. */
+  effectiveRate: number | null;
+  effectiveRateSource: string;
   paymentLimitInr: number;
   sellerCommissionPercent: number;
   currency: string;
@@ -1004,10 +1012,15 @@ export const fetchStoreSettingsApi = () => request<StoreSettingsData>('/admin/bu
 
 export const saveStoreSettingsApi = (body: {
   usdToInrRate?: number | null;
+  rateMode?: 'live' | 'manual';
   paymentLimitInr?: number;
   sellerCommissionPercent?: number;
   announcements?: StoreAnnouncement[];
 }) => request<StoreSettingsData>('/admin/buyer/settings', { method: 'PUT', body });
+
+/** Fetch the market USD → INR rate now instead of waiting for the hourly refresh. */
+export const refreshLiveRateApi = () =>
+  request<StoreSettingsData>('/admin/buyer/settings/refresh-rate', { method: 'POST', body: {} });
 
 // ---------------------------------------------------------------------------
 // Buyer Admin sub-accounts (main admin only)

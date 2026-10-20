@@ -56,6 +56,9 @@ export interface ProductDetail extends ProductCard {
     currentOfferInr: number;
     counterOfferCount: number;
     usdToInrRate: number | null;
+    rateMode?: 'live' | 'manual';
+    rateSource?: string;
+    rateUpdatedAt?: string | null;
   };
   reviewerNotes: string;
   negotiation: NegotiationStep[];
