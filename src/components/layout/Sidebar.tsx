@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationTab } from '../../types';
 import { AdminUser, getAdminArtworksApi } from '../../services/api';
-import type { Workspace } from '../../services/workspace';
+import { OWNER_TABS, type Workspace } from '../../services/workspace';
 import { SafeImage } from '../common/SafeImage';
 import { 
   LayoutDashboard, 
@@ -42,7 +42,8 @@ import {
   AlertCircle,
   LogOut,
   X,
-  Lock
+  Lock,
+  UserPlus,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -205,6 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { tab: 'metadata-settings', label: 'System Metadata', icon: Tag },
         { tab: 'security-biometrics', label: 'Security & Biometrics', icon: Lock },
         { tab: 'settings', label: 'Settings', icon: Settings },
+        { tab: 'create-employee', label: 'Create Employee', icon: UserPlus },
         { tab: 'buyer-admins', label: 'Buyer Admins', icon: ShoppingBag },
         { tab: 'profile', label: 'Admin Profile', icon: User },
         { tab: 'audit-log', label: 'Audit Logs', icon: History },
@@ -215,12 +217,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // The buyer workspace keeps only the buyer and storefront sections, plus the
   // account page for changing the password.
+  // An employee sees only the pages the main admin gave them, plus their account.
+  const isEmployee = adminUser?.role === 'employee';
+  const employeeTabs = new Set(adminUser?.allowedTabs || []);
+  const isOwner = !adminUser?.role || adminUser.role === 'superadmin';
+
   const navGroups: NavGroup[] = isBuyerWorkspace
     ? [
         ...allGroups.filter((group) => group.label === 'Buyer' || group.label === 'Storefront'),
         { label: 'Account', items: [{ tab: 'profile', label: 'My Account', icon: User }] },
       ]
-    : allGroups;
+    : isEmployee
+      ? [
+          ...allGroups
+            .map((group) => ({ ...group, items: group.items.filter((item) => item.tab !== 'profile' && employeeTabs.has(item.tab)) }))
+            .filter((group) => group.items.length > 0),
+          { label: 'Account', items: [{ tab: 'profile', label: 'My Account', icon: User }] },
+        ]
+      : isOwner
+        ? allGroups
+        : allGroups.map((group) => ({ ...group, items: group.items.filter((item) => !OWNER_TABS.includes(item.tab)) }));
 
   const activeGroupLabel = navGroups.find((group) => group.items.some((item) => item.tab === currentTab))?.label;
 
@@ -249,7 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-zinc-800 shrink-0">
         <div
-          onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : 'dashboard')}
+          onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : isEmployee ? (navGroups[0]?.items[0]?.tab || 'profile') : 'dashboard')}
           className="flex items-center gap-3 cursor-pointer select-none"
         >
           <div
@@ -300,7 +316,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Buyer workspace entry: opens the Buyer Admin login */}
-      {!isBuyerWorkspace && (
+      {!isBuyerWorkspace && !isEmployee && (
         <div className="px-3 pt-4 shrink-0">
           <button
             onClick={() => handleNavClick('buyer-login')}

@@ -18,6 +18,25 @@ export function getWorkspace(user: AdminUser | null): Workspace {
   return localStorage.getItem(KEY) === 'buyer' ? 'buyer' : 'main';
 }
 
+/** An employee sees only the screens their pages include; everyone else is unrestricted. */
+export function isEmployee(user: AdminUser | null): boolean {
+  return user?.role === 'employee';
+}
+
+export function employeeCanOpen(user: AdminUser | null, tab: NavigationTab): boolean {
+  if (!isEmployee(user)) return true;
+  return (user?.allowedTabs || []).includes(tab);
+}
+
+/** Where an employee lands: the first screen they have, else their profile. */
+export function employeeHome(user: AdminUser | null): NavigationTab {
+  const tabs = (user?.allowedTabs || []).filter((t) => t !== 'profile');
+  return (tabs[0] as NavigationTab) || 'profile';
+}
+
+/** Screens only the main admin has. */
+export const OWNER_TABS: NavigationTab[] = ['create-employee', 'buyer-admins'];
+
 export function setWorkspace(workspace: Workspace) {
   localStorage.setItem(KEY, workspace);
 }

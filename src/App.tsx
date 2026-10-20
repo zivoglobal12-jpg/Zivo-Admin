@@ -24,7 +24,8 @@ import { Toaster } from 'sonner';
 // Pages
 import { LoginPage, ForgotPasswordPage, BuyerLoginPage } from './pages/AuthPages';
 import { SubAdminsPage } from './pages/SubAdminsPage';
-import { BUYER_TABS, getWorkspace } from './services/workspace';
+import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, isEmployee } from './services/workspace';
+import { EmployeesPage } from './pages/EmployeesPage';
 import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
 import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
@@ -178,7 +179,12 @@ export function App() {
     useEffect(() => {
       if (adminUser) {
         if (currentTab === 'login' || currentTab === 'forgot-password') {
-          setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : 'dashboard');
+          setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : isEmployee(adminUser) ? employeeHome(adminUser) : 'dashboard');
+        } else if (isEmployee(adminUser) && !employeeCanOpen(adminUser, currentTab)) {
+          // Employees see only their assigned pages; the backend refuses the rest anyway.
+          setCurrentTab(employeeHome(adminUser));
+        } else if (adminUser.role === 'buyer_admin' && OWNER_TABS.includes(currentTab)) {
+          setCurrentTab('buyer-dashboard');
         } else if (workspace === 'buyer' && currentTab !== 'buyer-login' && !BUYER_TABS.includes(currentTab)) {
           // The buyer workspace only has buyer screens; the backend refuses the rest anyway.
           setCurrentTab('buyer-dashboard');
@@ -325,6 +331,8 @@ export function App() {
           return <StorefrontContentPage />;
         case 'buyer-admins':
           return <SubAdminsPage />;
+        case 'create-employee':
+          return <EmployeesPage />;
 
         // Purchases
         case 'purchases':

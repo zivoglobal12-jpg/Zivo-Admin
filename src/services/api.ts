@@ -20,6 +20,9 @@ export interface AdminUser {
   avatar?: string;
   status?: string;
   lastLogin?: string;
+  /** Employees only: assigned page ids and every screen those pages include. */
+  permissions?: string[];
+  allowedTabs?: string[];
 }
 
 export interface LoginResponse {

@@ -43,6 +43,7 @@ export type NavigationTab =
   | 'storefront-content'
   | 'seller-exhibitions'
   | 'delivery-management'
+  | 'create-employee'
   | 'product-verification'
   | 'withdrawal-requests'
   | 'purchases'
