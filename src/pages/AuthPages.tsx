@@ -42,9 +42,6 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
     } else if (password.length < 6) {
       setPasswordError('Password must be at least 6 characters long');
       hasError = true;
-    } else if (!/(?=.*[a-zA-Z])(?=.*\d)/.test(password)) {
-      setPasswordError('Password must contain at least one letter and one number');
-      hasError = true;
     }
 
     if (hasError) return;
