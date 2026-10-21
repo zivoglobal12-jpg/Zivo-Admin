@@ -38,7 +38,7 @@ export function employeeHome(user: AdminUser | null): NavigationTab {
 export const BUYER_GROUPS = ['Buyer', 'Storefront'];
 
 /** Screens only the main admin has. */
-export const OWNER_TABS: NavigationTab[] = ['create-employee', 'buyer-admins'];
+export const OWNER_TABS: NavigationTab[] = ['create-employee', 'buyer-admins', 'payout-appeals'];
 
 export function setWorkspace(workspace: Workspace) {
   localStorage.setItem(KEY, workspace);

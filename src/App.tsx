@@ -27,6 +27,7 @@ import { SubAdminsPage } from './pages/SubAdminsPage';
 import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, isEmployee, setWorkspace, type Workspace } from './services/workspace';
 import { EmployeesPage } from './pages/EmployeesPage';
 import { ProductsPage } from './pages/ProductsPage';
+import { PayoutAppealsPage } from './pages/PayoutAppealsPage';
 import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
 import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
@@ -355,7 +356,9 @@ export function App() {
         case 'create-employee':
           return <EmployeesPage />;
         case 'products':
-          return <ProductsPage />;
+          return <ProductsPage openPayoutAppeals={() => setCurrentTab('payout-appeals')} />;
+        case 'payout-appeals':
+          return <PayoutAppealsPage back={() => setCurrentTab('products')} />;
 
         // Purchases
         case 'purchases':

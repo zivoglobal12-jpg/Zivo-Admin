@@ -91,6 +91,63 @@ export interface ProductDetail extends ProductCard {
     adminNotes: string;
   };
   history: { _id: string; action: string; actorName: string; reason: string; meta: any; createdAt: string }[];
+  /** What the seller entered in the Sell flow (step 4 prices, step 5 location). */
+  sellerSubmission?: {
+    askingPriceInr: number | null;
+    estimatedValueInr: number | null;
+    minPriceInr: number | null;
+    location: string;
+    locationType: string;
+    submittedAt: string | null;
+  };
+  /** The reviewer app's five review steps; any section can be missing on older reviews. */
+  reviewReport?: ReviewReport | null;
+  sellerCredit?: {
+    status: 'locked' | 'released' | 'reversed';
+    amountInr: number;
+    commissionPercent: number;
+    lockedVia: string;
+    lockedAt: string | null;
+    releasedAt: string | null;
+  } | null;
+  payoutAppeal?: {
+    id: string;
+    appealNumber: string;
+    status: 'pending' | 'approved' | 'rejected' | 'info_requested';
+    createdAt: string;
+    decidedAt: string | null;
+    adminRemarks: string;
+  } | null;
+}
+
+export interface ReviewReport {
+  authenticity?: {
+    checklist?: Record<string, boolean> | { label?: string; checked?: boolean }[];
+    frameMaterial?: string;
+    artMovement?: string;
+    canvasGrade?: string;
+    restorationNotes?: string;
+    confidenceLevel?: string | number;
+    pigmentCentury?: string;
+    certSerial?: string;
+    inspectorNotes?: string;
+    finishScore?: number;
+    creativityScore?: number;
+    materialScore?: number;
+    completedAt?: string;
+  };
+  pricing?: {
+    minPrice?: number;
+    maxPrice?: number;
+    recommendedPrice?: number;
+    reasoning?: string;
+    demandIndex?: string | number;
+    popularity?: string | number;
+    completedAt?: string;
+  };
+  recommendation?: { targetValue?: number; riskNotes?: string; completedAt?: string };
+  offer?: { offerAmount?: number; justification?: string; teamNotes?: string; completedAt?: string };
+  rejection?: { reason?: string; step?: string; at?: string };
 }
 
 export const fetchProductSummaryApi = () => request<Record<ProductStage, number>>('/admin/products/summary');

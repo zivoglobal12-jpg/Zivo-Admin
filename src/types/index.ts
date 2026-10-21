@@ -45,6 +45,7 @@ export type NavigationTab =
   | 'delivery-management'
   | 'create-employee'
   | 'products'
+  | 'payout-appeals'
   | 'product-verification'
   | 'withdrawal-requests'
   | 'purchases'

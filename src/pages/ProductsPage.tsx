@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, EyeOff, ImageOff, Package, RefreshCw, Rocket, Search, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, EyeOff, HandCoins, ImageOff, Package, RefreshCw, Rocket, Search, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import { SafeImage } from '../components/common/SafeImage';
 import { ErrorNotice, KeyValue, Panel, formatDateTime } from './BuyerCommercePages';
@@ -16,6 +16,7 @@ import {
   setProductPricingApi,
   unpublishProductApi,
 } from '../services/productsApi';
+import { fetchPayoutAppealSummaryApi, type PayoutAppealSummary } from '../services/payoutAppealsApi';
 
 /**
  * @route /products
@@ -61,9 +62,49 @@ function stageLabel(stage: ProductStage) {
   return STAGES.find((s) => s.id === stage)?.label || stage;
 }
 
+function money(value: number | null | undefined) {
+  return value ? inr(value) : '—';
+}
+
+function text(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—';
+  return String(value);
+}
+
+/** The reviewer checklist is saved as { handmade: true, … }; older shapes are lists. */
+function checklistItems(list: unknown): { label: string; ok: boolean }[] {
+  if (Array.isArray(list)) return list.map((c: any) => ({ label: String(c?.label ?? c), ok: !!c?.checked }));
+  if (list && typeof list === 'object') {
+    return Object.entries(list as Record<string, unknown>).map(([key, ok]) => ({
+      label: key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()),
+      // "damages: false" is the good answer, so show it as passing.
+      ok: key === 'damages' ? !ok : !!ok,
+    }));
+  }
+  return [];
+}
+
+const Step: React.FC<{ n: number; title: string; missing?: boolean; children?: React.ReactNode }> = ({ n, title, missing, children }) => (
+  <section className="rounded-xl border border-neutral-200 dark:border-zinc-800 p-3">
+    <p className="text-xs font-bold text-neutral-900 dark:text-white mb-2 flex items-center gap-2">
+      <span className="w-5 h-5 rounded-full bg-gold-500/15 text-gold-700 text-[10px] flex items-center justify-center">{n}</span>
+      {title}
+    </p>
+    {missing ? <p className="text-xs text-neutral-400">Not recorded.</p> : <div className="space-y-2">{children}</div>}
+  </section>
+);
+
+const APPEAL_LABEL: Record<string, { label: string; tone: string }> = {
+  pending: { label: 'Unlock appeal pending', tone: 'text-sky-600' },
+  approved: { label: 'Unlock approved', tone: 'text-emerald-600' },
+  rejected: { label: 'Unlock appeal rejected', tone: 'text-rose-600' },
+  info_requested: { label: 'Waiting for seller details', tone: 'text-amber-600' },
+};
+
 /* ───────────────────────────── list ───────────────────────────── */
 
-export const ProductsPage: React.FC = () => {
+export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ openPayoutAppeals }) => {
+  const [appeals, setAppeals] = useState<PayoutAppealSummary | null>(null);
   const [stage, setStage] = useState<ProductStage | ''>('ready');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -104,6 +145,12 @@ export const ProductsPage: React.FC = () => {
 
   const refresh = () => setReloadKey((k) => k + 1);
 
+  // Only the owner can open Payout Appeals; for anyone else the summary is refused and the button stays hidden.
+  useEffect(() => {
+    fetchPayoutAppealSummaryApi().then((res) => setAppeals(res.success && res.data ? res.data : null));
+  }, [reloadKey]);
+  const appealCount = appeals ? appeals.pending + appeals.openWithdrawals : 0;
+
   if (openId) {
     return (
       <ProductDetailView
@@ -125,9 +172,17 @@ export const ProductsPage: React.FC = () => {
             Artworks that finished seller ↔ reviewer review. Buy them, set Kalivo's selling price, and publish to the buyer storefront in one click.
           </p>
         </div>
-        <button onClick={refresh} className={SECONDARY_BUTTON}>
-          <RefreshCw size={15} /> Refresh
-        </button>
+        <div className="flex gap-2">
+          {appeals && openPayoutAppeals ? (
+            <button onClick={openPayoutAppeals} className={PRIMARY_BUTTON}>
+              <HandCoins size={15} /> Payout Appeals
+              {appealCount ? <span className="ml-1 px-1.5 py-0.5 rounded-md bg-white/25 text-[10px]">{appealCount}</span> : null}
+            </button>
+          ) : null}
+          <button onClick={refresh} className={SECONDARY_BUTTON}>
+            <RefreshCw size={15} /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
@@ -276,6 +331,12 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
   if (!p) return <p className="text-sm text-neutral-500">Loading…</p>;
 
   const images = [p.imageUrl, ...(p.additionalImages || [])].filter(Boolean);
+  const videos = [
+    ...(p.videos || []).filter((v) => v?.url),
+    ...(p.videoUrl && !(p.videos || []).some((v) => v?.url === p.videoUrl) ? [{ url: p.videoUrl }] : []),
+  ] as { title?: string; url: string; thumbnail?: string }[];
+  const sub = p.sellerSubmission;
+  const report = p.reviewReport;
   const rate = p.pricing.usdToInrRate;
   const priceNum = Math.round(Number(price) || 0);
   const usdPreview = rate && priceNum ? Math.max(Math.round((priceNum / rate) * 100) / 100, 0.01) : null;
@@ -327,34 +388,157 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
               ))}
             </div>
           ) : null}
-          {p.videoUrl ? (
-            <video src={p.videoUrl} controls className="w-full rounded-2xl border border-neutral-200 dark:border-zinc-800 max-h-80" />
-          ) : null}
-
-          <Panel title="Artwork details">
-            <div className="space-y-2">
-              <KeyValue label="Category" value={p.category || '—'} />
-              <KeyValue label="Medium" value={p.medium || '—'} />
-              <KeyValue label="Dimensions" value={p.dimensions || '—'} />
-              <KeyValue label="Year" value={p.year || '—'} />
-              <KeyValue label="Condition" value={p.condition || '—'} />
-              <KeyValue label="Location" value={p.location || '—'} />
-              <KeyValue
-                label="Certificate"
-                value={
-                  p.certificateUrl ? (
-                    <a href={p.certificateUrl} target="_blank" rel="noreferrer" className="text-gold-600 underline">
-                      {p.certificateNumber || 'View certificate'}
-                    </a>
-                  ) : (
-                    p.certificateNumber || '—'
-                  )
-                }
-              />
-              <KeyValue label="Provenance" value={p.provenance || '—'} />
-              {p.notes ? <KeyValue label="Seller notes" value={p.notes} /> : null}
+          <Panel title="Seller submission · Steps 1–5">
+            <div className="space-y-4">
+              <Step n={1} title="Photos & video">
+                <p className="text-xs text-neutral-500">
+                  {images.length} photo{images.length === 1 ? '' : 's'} · {videos.length} video{videos.length === 1 ? '' : 's'}
+                </p>
+                {images.length ? (
+                  <div className="flex gap-2 flex-wrap">
+                    {images.map((src) => (
+                      <a key={src} href={src} target="_blank" rel="noreferrer" className="rounded-lg overflow-hidden border border-neutral-200 dark:border-zinc-800">
+                        <SafeImage src={src} alt="" className="w-20 h-20 object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+                {videos.map((v) => (
+                  <div key={v.url}>
+                    {v.title ? <p className="text-[11px] text-neutral-500 mb-1">{v.title}</p> : null}
+                    <video src={v.url} poster={v.thumbnail} controls className="w-full rounded-xl border border-neutral-200 dark:border-zinc-800 max-h-80" />
+                  </div>
+                ))}
+              </Step>
+              <Step n={2} title="General & physical info">
+                <KeyValue label="Title" value={p.title || '—'} />
+                <KeyValue label="Artist" value={p.artistName || '—'} />
+                <KeyValue label="Category" value={p.category || '—'} />
+                <KeyValue label="Medium & technique" value={p.medium || '—'} />
+                <KeyValue label="Dimensions" value={p.dimensions || '—'} />
+                <KeyValue label="Year created" value={p.year || '—'} />
+                {p.description ? (
+                  <div>
+                    <p className={LABEL}>Description & narrative</p>
+                    <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300 whitespace-pre-line">{p.description}</p>
+                  </div>
+                ) : null}
+              </Step>
+              <Step n={3} title="Condition & provenance">
+                <KeyValue label="Condition" value={p.condition || '—'} />
+                <KeyValue label="Provenance" value={p.provenance || '—'} />
+                <KeyValue
+                  label="Certificate"
+                  value={
+                    p.certificateUrl ? (
+                      <a href={p.certificateUrl} target="_blank" rel="noreferrer" className="text-gold-600 underline">
+                        {p.certificateNumber || 'View certificate'}
+                      </a>
+                    ) : (
+                      p.certificateNumber || '—'
+                    )
+                  }
+                />
+                <KeyValue label="Notes / curator remarks" value={p.notes || '—'} />
+              </Step>
+              <Step n={4} title="Pricing & reserves">
+                <KeyValue label="Asking price" value={money(sub?.askingPriceInr ?? p.pricing.sellerAskingInr)} />
+                <KeyValue label="Estimated market value" value={money(sub?.estimatedValueInr)} />
+                <KeyValue label="Minimum acceptable price" value={money(sub?.minPriceInr)} />
+              </Step>
+              <Step n={5} title="Pickup location & submit">
+                <KeyValue label="Location" value={sub?.location || p.location || '—'} />
+                {sub?.locationType ? <KeyValue label="Location type" value={sub.locationType} /> : null}
+                <KeyValue label="Submitted" value={sub?.submittedAt ? formatDateTime(sub.submittedAt) : formatDateTime(p.createdAt)} />
+              </Step>
             </div>
-            {p.description ? <p className="mt-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300 whitespace-pre-line">{p.description}</p> : null}
+          </Panel>
+
+          <Panel title="Reviewer report · Steps 1–5">
+            {report && (report.authenticity || report.pricing || report.recommendation || report.offer || report.rejection) ? (
+              <div className="space-y-4">
+                <Step n={1} title="Authenticity inspection" missing={!report.authenticity}>
+                  {report.authenticity ? (
+                    <>
+                      {checklistItems(report.authenticity.checklist).length ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {checklistItems(report.authenticity.checklist).map((c) => (
+                            <span
+                              key={c.label}
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                                c.ok ? 'bg-emerald-500/10 text-emerald-700' : 'bg-rose-500/10 text-rose-700'
+                              }`}
+                            >
+                              {c.ok ? '✓' : '✗'} {c.label}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                      <KeyValue label="Frame material" value={text(report.authenticity.frameMaterial)} />
+                      <KeyValue label="Art movement" value={text(report.authenticity.artMovement)} />
+                      <KeyValue label="Canvas grade" value={text(report.authenticity.canvasGrade)} />
+                      <KeyValue label="Confidence" value={report.authenticity.confidenceLevel != null ? `${report.authenticity.confidenceLevel}%` : '—'} />
+                      <KeyValue label="Pigment century" value={text(report.authenticity.pigmentCentury)} />
+                      <KeyValue label="Certificate serial" value={text(report.authenticity.certSerial)} />
+                      <KeyValue
+                        label="Scores (finish / creativity / material)"
+                        value={[report.authenticity.finishScore, report.authenticity.creativityScore, report.authenticity.materialScore].map((v) => (v ?? '—')).join(' / ')}
+                      />
+                      <KeyValue label="Restoration notes" value={text(report.authenticity.restorationNotes)} />
+                      <KeyValue label="Inspector notes" value={text(report.authenticity.inspectorNotes)} />
+                    </>
+                  ) : null}
+                </Step>
+                <Step n={2} title="Price evaluation" missing={!report.pricing}>
+                  {report.pricing ? (
+                    <>
+                      <KeyValue label="Range" value={`${money(report.pricing.minPrice)} – ${money(report.pricing.maxPrice)}`} />
+                      <KeyValue label="Recommended price" value={money(report.pricing.recommendedPrice)} />
+                      <KeyValue label="Demand index" value={text(report.pricing.demandIndex)} />
+                      <KeyValue label="Popularity" value={text(report.pricing.popularity)} />
+                      <KeyValue label="Reasoning" value={text(report.pricing.reasoning)} />
+                    </>
+                  ) : null}
+                </Step>
+                <Step n={3} title="AI recommendation" missing={!report.recommendation}>
+                  {report.recommendation ? (
+                    <>
+                      <KeyValue label="Target value" value={money(report.recommendation.targetValue)} />
+                      <KeyValue label="Risk notes" value={text(report.recommendation.riskNotes)} />
+                    </>
+                  ) : null}
+                </Step>
+                <Step n={4} title="Offer to seller" missing={!report.offer}>
+                  {report.offer ? (
+                    <>
+                      <KeyValue label="Offer amount" value={<b>{money(report.offer.offerAmount)}</b>} />
+                      <KeyValue label="Justification" value={text(report.offer.justification)} />
+                      <KeyValue label="Team notes" value={text(report.offer.teamNotes)} />
+                    </>
+                  ) : null}
+                </Step>
+                <Step n={5} title="Summary & decision">
+                  {report.rejection ? (
+                    <p className="text-xs font-semibold text-rose-600">
+                      Rejected at {text(report.rejection.step)}: {text(report.rejection.reason)}
+                      {report.rejection.at ? ` · ${formatDateTime(report.rejection.at)}` : ''}
+                    </p>
+                  ) : report.offer ? (
+                    <p className="text-xs font-semibold text-emerald-600">
+                      Offer of {money(report.offer.offerAmount)} submitted
+                      {report.offer.completedAt ? ` · ${formatDateTime(report.offer.completedAt)}` : ''}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-neutral-500">Not submitted yet.</p>
+                  )}
+                  {p.reviewerNotes ? <KeyValue label="Reviewer notes" value={p.reviewerNotes} /> : null}
+                </Step>
+              </div>
+            ) : (
+              <p className="text-sm text-neutral-500">
+                No step-by-step report recorded. Reviews done in the updated reviewer app save all five steps here.
+              </p>
+            )}
           </Panel>
 
           <Panel title="Seller ↔ reviewer conversation">
@@ -519,6 +703,42 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                 </>
               )}
             </div>
+          </Panel>
+
+          <Panel title="Seller wallet credit">
+            {p.sellerCredit ? (
+              <div className="space-y-2">
+                <KeyValue
+                  label="Status"
+                  value={
+                    <span
+                      className={`font-bold ${
+                        p.sellerCredit.status === 'locked' ? 'text-amber-600' : p.sellerCredit.status === 'released' ? 'text-emerald-600' : 'text-rose-600'
+                      }`}
+                    >
+                      {p.sellerCredit.status === 'locked' ? 'Pending · locked' : p.sellerCredit.status === 'released' ? 'Unlocked (available)' : 'Reversed'}
+                    </span>
+                  }
+                />
+                <KeyValue label="Amount" value={<b>{inr(p.sellerCredit.amountInr)}</b>} />
+                {p.sellerCredit.commissionPercent ? <KeyValue label="Kalivo commission" value={`${p.sellerCredit.commissionPercent}%`} /> : null}
+                <KeyValue label="Locked" value={`${p.sellerCredit.lockedVia === 'listing' ? 'When listed' : 'At pickup'}${p.sellerCredit.lockedAt ? ` · ${formatDateTime(p.sellerCredit.lockedAt)}` : ''}`} />
+                {p.sellerCredit.releasedAt ? <KeyValue label="Unlocked" value={formatDateTime(p.sellerCredit.releasedAt)} /> : null}
+                {p.payoutAppeal ? (
+                  <div className="mt-2 rounded-xl bg-neutral-50 dark:bg-zinc-900 p-3 space-y-1">
+                    <p className={`text-xs font-bold ${APPEAL_LABEL[p.payoutAppeal.status]?.tone || ''}`}>
+                      {APPEAL_LABEL[p.payoutAppeal.status]?.label || p.payoutAppeal.status} · {p.payoutAppeal.appealNumber}
+                    </p>
+                    {p.payoutAppeal.adminRemarks ? <p className="text-[11px] text-neutral-500">{p.payoutAppeal.adminRemarks}</p> : null}
+                    <p className="text-[11px] text-neutral-500">Open Products → Payout Appeals to act on it.</p>
+                  </div>
+                ) : p.sellerCredit.status === 'locked' ? (
+                  <p className="text-[11px] text-neutral-500">The seller has not asked to unlock this amount yet.</p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-sm text-neutral-500">Nothing credited yet. Publishing to the storefront credits the seller as locked.</p>
+            )}
           </Panel>
 
           <Panel title="Seller">
