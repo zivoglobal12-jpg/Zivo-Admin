@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, EyeOff, HandCoins, ImageOff, Package, RefreshCw, Rocket, Search, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, EyeOff, Film, HandCoins, ImageOff, Package, RefreshCw, Rocket, Search, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import { SafeImage } from '../components/common/SafeImage';
+import { WarehouseDetailingPanel } from '../components/products/WarehouseDetailingPanel';
 import { ErrorNotice, KeyValue, Panel, formatDateTime } from './BuyerCommercePages';
 import {
   NegotiationStep,
@@ -311,7 +312,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
     fetchProductApi(id).then((res) => {
       if (!res.success || !res.data) return setError(res.message || 'Product not found');
       setP(res.data);
-      setImage((current) => current || res.data!.imageUrl);
+      setImage((current) => current || res.data!.sellerOriginal?.imageUrl || res.data!.imageUrl);
       setPrice(res.data.storefront.priceInr ? String(res.data.storefront.priceInr) : '');
       setNotes(res.data.storefront.adminNotes || '');
     });
@@ -330,11 +331,20 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
   if (error) return <ErrorNotice message={error} onRetry={load} />;
   if (!p) return <p className="text-sm text-neutral-500">Loading…</p>;
 
-  const images = [p.imageUrl, ...(p.additionalImages || [])].filter(Boolean);
+  // The seller's own upload (the public fields hold the warehouse detailing once live).
+  const orig = p.sellerOriginal || {
+    title: p.title, artistName: p.artistName, category: p.category, medium: p.medium, dimensions: p.dimensions, year: p.year,
+    description: p.description, condition: p.condition, certificateNumber: p.certificateNumber, certificateUrl: p.certificateUrl,
+    imageUrl: p.imageUrl, additionalImages: p.additionalImages, videoUrl: p.videoUrl, videos: p.videos, location: p.location,
+  };
+  const images = [orig.imageUrl, ...(orig.additionalImages || [])].filter(Boolean);
   const videos = [
-    ...(p.videos || []).filter((v) => v?.url),
-    ...(p.videoUrl && !(p.videos || []).some((v) => v?.url === p.videoUrl) ? [{ url: p.videoUrl }] : []),
+    ...(orig.videos || []).filter((v) => v?.url),
+    ...(orig.videoUrl && !(orig.videos || []).some((v) => v?.url === orig.videoUrl) ? [{ url: orig.videoUrl }] : []),
   ] as { title?: string; url: string; thumbnail?: string }[];
+  const shown = image || images[0] || videos[0]?.url || '';
+  const shownIsVideo = videos.some((v) => v.url === shown);
+  const detailingComplete = !!p.detailing?.complete;
   const sub = p.sellerSubmission;
   const report = p.reviewReport;
   const rate = p.pricing.usdToInrRate;
@@ -373,17 +383,35 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
         </div>
       </div>
 
+      <WarehouseDetailingPanel key={p.detailing?.updatedAt || 'new'} product={p} onSaved={load} />
+
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Images + details, like the buyer page */}
         <div className="lg:col-span-3 space-y-4">
           <div className="rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-neutral-50 dark:bg-zinc-900">
-            {image ? <SafeImage src={image} alt={p.title} className="w-full max-h-[560px] object-contain" /> : <div className="h-72" />}
+            {shownIsVideo ? (
+              <video key={shown} src={shown} controls className="w-full max-h-[560px] bg-black" />
+            ) : shown ? (
+              <SafeImage src={shown} alt={orig.title} className="w-full max-h-[560px] object-contain" />
+            ) : (
+              <div className="h-72" />
+            )}
           </div>
-          {images.length > 1 ? (
+          <p className="text-[11px] text-neutral-400 -mt-2">Seller’s own photos &amp; video (buyers never see these).</p>
+          {images.length + videos.length > 1 ? (
             <div className="flex gap-2 flex-wrap">
               {images.map((src) => (
-                <button key={src} onClick={() => setImage(src)} className={`rounded-lg overflow-hidden border-2 ${image === src ? 'border-gold-500' : 'border-transparent'}`}>
+                <button key={src} onClick={() => setImage(src)} className={`rounded-lg overflow-hidden border-2 ${shown === src ? 'border-gold-500' : 'border-transparent'}`}>
                   <SafeImage src={src} alt="" className="w-16 h-16 object-cover" />
+                </button>
+              ))}
+              {videos.map((v) => (
+                <button
+                  key={v.url}
+                  onClick={() => setImage(v.url)}
+                  className={`w-16 h-16 rounded-lg border-2 bg-neutral-900 text-white flex flex-col items-center justify-center text-[10px] gap-0.5 ${shown === v.url ? 'border-gold-500' : 'border-transparent'}`}
+                >
+                  <Film size={16} /> Video
                 </button>
               ))}
             </div>
@@ -411,31 +439,31 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                 ))}
               </Step>
               <Step n={2} title="General & physical info">
-                <KeyValue label="Title" value={p.title || '—'} />
-                <KeyValue label="Artist" value={p.artistName || '—'} />
-                <KeyValue label="Category" value={p.category || '—'} />
-                <KeyValue label="Medium & technique" value={p.medium || '—'} />
-                <KeyValue label="Dimensions" value={p.dimensions || '—'} />
-                <KeyValue label="Year created" value={p.year || '—'} />
-                {p.description ? (
+                <KeyValue label="Title" value={orig.title || '—'} />
+                <KeyValue label="Artist" value={orig.artistName || '—'} />
+                <KeyValue label="Category" value={orig.category || '—'} />
+                <KeyValue label="Medium & technique" value={orig.medium || '—'} />
+                <KeyValue label="Dimensions" value={orig.dimensions || '—'} />
+                <KeyValue label="Year created" value={orig.year || '—'} />
+                {orig.description ? (
                   <div>
                     <p className={LABEL}>Description & narrative</p>
-                    <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300 whitespace-pre-line">{p.description}</p>
+                    <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300 whitespace-pre-line">{orig.description}</p>
                   </div>
                 ) : null}
               </Step>
               <Step n={3} title="Condition & provenance">
-                <KeyValue label="Condition" value={p.condition || '—'} />
+                <KeyValue label="Condition" value={orig.condition || '—'} />
                 <KeyValue label="Provenance" value={p.provenance || '—'} />
                 <KeyValue
                   label="Certificate"
                   value={
-                    p.certificateUrl ? (
-                      <a href={p.certificateUrl} target="_blank" rel="noreferrer" className="text-gold-600 underline">
-                        {p.certificateNumber || 'View certificate'}
+                    orig.certificateUrl ? (
+                      <a href={orig.certificateUrl} target="_blank" rel="noreferrer" className="text-gold-600 underline">
+                        {orig.certificateNumber || 'View certificate'}
                       </a>
                     ) : (
-                      p.certificateNumber || '—'
+                      orig.certificateNumber || '—'
                     )
                   }
                 />
@@ -447,7 +475,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                 <KeyValue label="Minimum acceptable price" value={money(sub?.minPriceInr)} />
               </Step>
               <Step n={5} title="Pickup location & submit">
-                <KeyValue label="Location" value={sub?.location || p.location || '—'} />
+                <KeyValue label="Location" value={sub?.location || orig.location || '—'} />
                 {sub?.locationType ? <KeyValue label="Location type" value={sub.locationType} /> : null}
                 <KeyValue label="Submitted" value={sub?.submittedAt ? formatDateTime(sub.submittedAt) : formatDateTime(p.createdAt)} />
               </Step>
@@ -689,15 +717,16 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                 <>
                   <button
                     className={`${PRIMARY_BUTTON} w-full py-3`}
-                    disabled={!p.storefront.purchased || !p.storefront.priceInr || p.status !== 'active' || busy === 'publish'}
+                    disabled={!p.storefront.purchased || !p.storefront.priceInr || !detailingComplete || p.status !== 'active' || busy === 'publish'}
                     onClick={() => run('publish', () => publishProductApi(p.id))}
                   >
                     <Rocket size={15} /> {busy === 'publish' ? 'Publishing…' : 'Publish to buyer storefront'}
                   </button>
-                  {!p.storefront.purchased || !p.storefront.priceInr ? (
+                  {!p.storefront.purchased || !p.storefront.priceInr || !detailingComplete ? (
                     <p className="text-[11px] text-neutral-500 text-center">
                       {!p.storefront.purchased ? 'Purchase it first. ' : ''}
-                      {!p.storefront.priceInr ? 'Save a selling price first.' : ''}
+                      {!p.storefront.priceInr ? 'Save a selling price first. ' : ''}
+                      {!detailingComplete ? 'Complete the Warehouse Detailing first (buyers see only that).' : ''}
                     </p>
                   ) : null}
                 </>

@@ -102,6 +102,10 @@ export interface ProductDetail extends ProductCard {
   };
   /** The reviewer app's five review steps; any section can be missing on older reviews. */
   reviewReport?: ReviewReport | null;
+  /** Seller's own listing as sent; the public fields hold the warehouse detailing once live. */
+  sellerOriginal?: SellerOriginal;
+  detailing?: DetailingState | null;
+  detailingRules?: DetailingRules;
   sellerCredit?: {
     status: 'locked' | 'released' | 'reversed';
     amountInr: number;
@@ -167,3 +171,118 @@ export const purchaseProductApi = (id: string, confirmManual: boolean) =>
 export const publishProductApi = (id: string) => request(`/admin/products/${encodeURIComponent(id)}/publish`, { method: 'POST', body: {} });
 export const unpublishProductApi = (id: string, reason?: string) =>
   request(`/admin/products/${encodeURIComponent(id)}/unpublish`, { method: 'POST', body: { reason } });
+
+/* ── Warehouse detailing: Kalivo's own shoot and listing copy; buyers see only this ── */
+
+export interface DetailingVideo {
+  url: string;
+  thumbnail?: string;
+  title?: string;
+}
+
+export interface ProductDetailing {
+  title: string;
+  artistName: string;
+  category: string;
+  medium: string;
+  dimensions: string;
+  year: string;
+  condition: string;
+  description: string;
+  certificateNumber: string;
+  certificateUrl: string;
+  shipsFrom: string;
+  heroImage: string;
+  images: string[];
+  videos: DetailingVideo[];
+}
+
+export interface DetailingState extends ProductDetailing {
+  missing: string[];
+  complete: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
+  completedAt?: string | null;
+}
+
+export interface DetailingRules {
+  minGallery: number;
+  maxGallery: number;
+  minVideos: number;
+  maxVideos: number;
+  fields: { key: keyof ProductDetailing; label: string; required: boolean; max: number; min: number }[];
+}
+
+export interface SellerOriginal {
+  title: string;
+  artistName: string;
+  category: string;
+  medium: string;
+  dimensions: string;
+  year: string;
+  description: string;
+  condition: string;
+  certificateNumber: string;
+  certificateUrl: string;
+  imageUrl: string;
+  additionalImages: string[];
+  videoUrl: string;
+  videos: { title?: string; url: string; thumbnail?: string }[];
+  location: string;
+}
+
+export const saveDetailingApi = (id: string, body: ProductDetailing) =>
+  request<{ missing: string[] }>(`/admin/products/${encodeURIComponent(id)}/detailing`, { method: 'PUT', body });
+
+const detailingSignatureApi = (id: string) =>
+  request<{ timestamp: number; signature: string; folder: string; cloudName: string; apiKey: string }>(
+    `/admin/products/${encodeURIComponent(id)}/detailing/upload-signature`,
+    { method: 'POST', body: {} }
+  );
+
+/**
+ * Upload a photo or video straight from the browser to Kalivo's Cloudinary
+ * (videos are too large to go through the API). Returns the https URL.
+ */
+export async function uploadDetailingMedia(
+  productId: string,
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<{ url: string; thumbnail?: string }> {
+  const isVideo = file.type.startsWith('video/');
+  if (!isVideo && !file.type.startsWith('image/')) throw new Error('Choose a photo or a video file');
+  if (file.size > (isVideo ? 100 : 20) * 1024 * 1024) throw new Error(isVideo ? 'Videos can be up to 100 MB' : 'Photos can be up to 20 MB');
+  const sig = await detailingSignatureApi(productId);
+  if (!sig.success || !sig.data) throw new Error(sig.message || 'Upload could not be prepared');
+  const { cloudName, apiKey, timestamp, signature, folder } = sig.data;
+
+  const form = new FormData();
+  form.append('file', file);
+  form.append('api_key', apiKey);
+  form.append('timestamp', String(timestamp));
+  form.append('signature', signature);
+  form.append('folder', folder);
+
+  const body = await new Promise<any>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/${isVideo ? 'video' : 'image'}/upload`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let json: any = null;
+      try {
+        json = JSON.parse(xhr.responseText);
+      } catch {
+        /* not JSON */
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && json?.secure_url) resolve(json);
+      else reject(new Error(json?.error?.message || `Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error('Upload failed. Check your internet connection.'));
+    xhr.send(form);
+  });
+
+  const url: string = body.secure_url;
+  // Cloudinary makes a poster frame for any video at the same path as .jpg.
+  const thumbnail = isVideo ? url.replace('/video/upload/', '/video/upload/so_1/').replace(/\.[a-z0-9]+$/i, '.jpg') : undefined;
+  return { url, thumbnail };
+}
