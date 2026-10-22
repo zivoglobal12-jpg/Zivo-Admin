@@ -227,7 +227,7 @@ export const PickupDetailsPage: React.FC<LogisticsPagesProps> = ({ selectedPicku
         </div>
 
         {/* Interactive SVG Visual Map Placeholder */}
-        <div className="relative aspect-[16/7] rounded-2xl bg-neutral-900 overflow-hidden border border-zinc-800 p-4 flex flex-col justify-between">
+        <div className="relative aspect-[16/7] rounded-2xl bg-brand-50 dark:bg-neutral-900 overflow-hidden border border-neutral-200 dark:border-zinc-800 p-4 flex flex-col justify-between">
           {/* Simulated Map SVG graphic */}
           <svg className="absolute inset-0 w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -237,9 +237,9 @@ export const PickupDetailsPage: React.FC<LogisticsPagesProps> = ({ selectedPicku
             <path d="M 100 150 Q 300 50 600 200 T 900 100" fill="none" stroke="#4F46E5" strokeWidth="3" strokeDasharray="6,6" />
           </svg>
 
-          <div className="relative z-10 flex justify-between items-start text-white">
-            <div className="p-3 rounded-xl bg-zinc-950/80 backdrop-blur border border-zinc-800">
-              <p className="text-[10px] text-zinc-400 font-bold uppercase">Pickup Address</p>
+          <div className="relative z-10 flex justify-between items-start text-neutral-900 dark:text-white">
+            <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-950/80 backdrop-blur border border-neutral-200 dark:border-zinc-800">
+              <p className="text-[10px] text-neutral-500 dark:text-zinc-400 font-bold uppercase">Pickup Address</p>
               <p className="text-xs font-semibold mt-0.5">{selectedPickup.address}</p>
             </div>
             <span className="px-3 py-1 rounded-full gold-gradient-bg text-white font-bold text-xs shadow-premium flex items-center gap-1.5">
@@ -247,9 +247,9 @@ export const PickupDetailsPage: React.FC<LogisticsPagesProps> = ({ selectedPicku
             </span>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between text-xs text-zinc-300">
-            <span>Vehicle No: <strong className="text-gold-400 font-mono">{selectedPickup.vehicleNo}</strong></span>
-            <span>Driver Contact: <strong className="text-white">{selectedPickup.driverPhone}</strong></span>
+          <div className="relative z-10 flex items-center justify-between text-xs text-neutral-600 dark:text-zinc-300">
+            <span>Vehicle No: <strong className="text-gold-600 dark:text-gold-400 font-mono">{selectedPickup.vehicleNo}</strong></span>
+            <span>Driver Contact: <strong className="text-neutral-900 dark:text-white">{selectedPickup.driverPhone}</strong></span>
           </div>
         </div>
       </div>

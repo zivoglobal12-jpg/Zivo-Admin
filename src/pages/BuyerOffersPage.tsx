@@ -271,7 +271,7 @@ export const BuyerOffersPage: React.FC<{ setCurrentTab?: any }> = () => {
       )}
 
       {draft ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">

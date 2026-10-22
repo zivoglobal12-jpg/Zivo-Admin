@@ -306,11 +306,11 @@ const WithdrawalCard: React.FC<{ w: PayableWithdrawal; payoutsEnabled: boolean; 
 };
 
 const Modal: React.FC<{ title: string; close: () => void; children: React.ReactNode }> = ({ title, close, children }) => (
-  <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={close}>
+  <div className="fixed inset-0 z-50 bg-neutral-900/30 dark:bg-black/50 flex items-center justify-center p-4" onClick={close}>
     <div className="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 p-5 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-neutral-900 dark:text-white">{title}</h2>
-        <button onClick={close} className="text-neutral-400 hover:text-neutral-700" aria-label="Close">
+        <button onClick={close} className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white" aria-label="Close">
           <X size={18} />
         </button>
       </div>

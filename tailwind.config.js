@@ -56,12 +56,17 @@ export default {
           900: '#141B2F',
           950: '#0B1121',
         },
+        // Sidebar and brand panels. Values come from CSS variables in index.css,
+        // so they are light in the light theme and navy in the dark theme.
         ink: {
-          DEFAULT: '#0B1121',
-          soft: '#111A2E',
-          line: '#1E2740',
-          text: '#A8B3CF',
-          muted: '#6B7894',
+          DEFAULT: 'rgb(var(--ink-bg) / <alpha-value>)',
+          soft: 'rgb(var(--ink-soft) / <alpha-value>)',
+          line: 'rgb(var(--ink-line) / <alpha-value>)',
+          text: 'rgb(var(--ink-text) / <alpha-value>)',
+          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
+          strong: 'rgb(var(--ink-strong) / <alpha-value>)',
+          accent: 'rgb(var(--ink-accent) / <alpha-value>)',
+          active: 'rgb(var(--ink-active) / <alpha-value>)',
         },
         surface: {
           light: '#F4F6FB',

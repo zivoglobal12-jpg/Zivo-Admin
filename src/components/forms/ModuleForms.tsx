@@ -78,7 +78,7 @@ const FormModal: React.FC<{ isOpen: boolean; onClose: () => void; title: string;
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in">
       <div className={`bg-white dark:bg-zinc-900 rounded-3xl ${maxWidth} w-full border border-neutral-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-8 max-h-[90vh] flex flex-col`}>
         {/* Header */}
         <div className="p-5 border-b border-neutral-100 dark:border-zinc-800 flex items-center justify-between shrink-0 bg-neutral-50/50 dark:bg-zinc-900/50">

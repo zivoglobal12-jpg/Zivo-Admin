@@ -281,7 +281,7 @@ export function MetadataSettingsPage({ setCurrentTab }: Props) {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="p-5 border-b border-neutral-100 dark:border-neutral-800 flex justify-between items-center">
               <h3 className="font-semibold text-lg text-neutral-900 dark:text-white">

@@ -74,18 +74,18 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-white">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-white dark:bg-zinc-950">
       {/* Brand panel */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-ink p-12 text-white">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-brand-600/30 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[24rem] h-[24rem] rounded-full bg-violet-600/20 blur-3xl pointer-events-none" />
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-50 via-white to-violet-50 dark:from-ink dark:via-ink dark:to-ink border-r border-ink-line p-12 text-neutral-900 dark:text-white">
+        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-brand-400/25 dark:bg-brand-600/30 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-[24rem] h-[24rem] rounded-full bg-violet-300/30 dark:bg-violet-600/20 blur-3xl pointer-events-none" />
         <div
           className="absolute inset-0 opacity-[0.07] pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '44px 44px' }}
+          style={{ backgroundImage: 'linear-gradient(rgb(99 102 241) 1px, transparent 1px), linear-gradient(90deg, rgb(99 102 241) 1px, transparent 1px)', backgroundSize: '44px 44px' }}
         />
 
         <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center font-display font-extrabold text-xl shadow-premium">K</div>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-premium">K</div>
           <div>
             <p className="font-display font-bold text-lg leading-tight">Kalivo</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-ink-muted font-semibold">Admin console</p>
@@ -105,8 +105,8 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
               'Warehouse detailing and one-click publishing',
               'Seller wallets, unlock appeals and payouts',
             ].map((t) => (
-              <li key={t} className="flex items-center gap-3 text-sm text-white/90">
-                <span className="w-6 h-6 rounded-full bg-brand-500/20 text-brand-200 flex items-center justify-center shrink-0">
+              <li key={t} className="flex items-center gap-3 text-sm text-neutral-700 dark:text-white/90">
+                <span className="w-6 h-6 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200 flex items-center justify-center shrink-0">
                   <CheckCircle2 size={14} />
                 </span>
                 {t}
@@ -121,15 +121,15 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
       </div>
 
       {/* Form */}
-      <div className="flex items-center justify-center p-6 sm:p-10 bg-surface-light lg:bg-white">
+      <div className="flex items-center justify-center p-6 sm:p-10 bg-surface-light lg:bg-white dark:bg-zinc-950 lg:dark:bg-zinc-950">
         <div className="w-full max-w-sm space-y-7 animate-in fade-in duration-300">
           <div className="lg:hidden flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-premium">K</div>
-            <p className="font-display font-bold text-lg text-neutral-900">Kalivo Admin</p>
+            <p className="font-display font-bold text-lg text-neutral-900 dark:text-white">Kalivo Admin</p>
           </div>
 
           <div>
-            <h1 className="font-display text-2xl font-bold text-neutral-900 tracking-tight">Sign in</h1>
+            <h1 className="font-display text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">Sign in</h1>
             <p className="text-sm text-neutral-500 mt-1">Use your admin email and password.</p>
           </div>
 
@@ -142,7 +142,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
 
           <form onSubmit={handleLogin} noValidate className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-neutral-700 block mb-1.5">Email</label>
+              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">Email</label>
               <div className="relative">
                 <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
                 <input
@@ -155,9 +155,9 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
                   }}
                   required
                   placeholder="you@company.com"
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-white border ${
-                    emailError ? 'border-rose-500' : 'border-neutral-200 focus:border-brand-500'
-                  } text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none shadow-sm`}
+                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-zinc-900 border ${
+                    emailError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
+                  } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none shadow-sm`}
                 />
               </div>
               {emailError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{emailError}</p>}
@@ -165,8 +165,8 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-neutral-700">Password</label>
-                <button type="button" onClick={() => setCurrentTab('forgot-password')} className="text-xs font-semibold text-brand-600 hover:text-brand-700">
+                <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Password</label>
+                <button type="button" onClick={() => setCurrentTab('forgot-password')} className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200">
                   Forgot password?
                 </button>
               </div>
@@ -182,9 +182,9 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
                   }}
                   required
                   placeholder="••••••••"
-                  className={`w-full pl-10 pr-10 py-3 rounded-xl bg-white border ${
-                    passwordError ? 'border-rose-500' : 'border-neutral-200 focus:border-brand-500'
-                  } text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none shadow-sm`}
+                  className={`w-full pl-10 pr-10 py-3 rounded-xl bg-white dark:bg-zinc-900 border ${
+                    passwordError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
+                  } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none shadow-sm`}
                 />
                 <button
                   type="button"
@@ -198,7 +198,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
               {passwordError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{passwordError}</p>}
             </div>
 
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-600 select-none">
+            <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-600 dark:text-neutral-400 select-none">
               <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="rounded border-neutral-300 accent-brand-600" />
               Keep me signed in
             </label>
@@ -221,14 +221,14 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
           </form>
 
           <div className="relative text-center">
-            <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-200" />
-            <span className="relative bg-surface-light lg:bg-white px-3 text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">or</span>
+            <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-200 dark:bg-zinc-800" />
+            <span className="relative bg-surface-light lg:bg-white dark:bg-zinc-950 lg:dark:bg-zinc-950 px-3 text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">or</span>
           </div>
 
           <button
             type="button"
             onClick={() => setCurrentTab('buyer-login')}
-            className="w-full py-3 rounded-xl border border-neutral-200 bg-white text-neutral-700 font-semibold text-sm flex items-center justify-center gap-2 hover:border-emerald-400 hover:text-emerald-700 transition-colors"
+            className="w-full py-3 rounded-xl border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-neutral-200 font-semibold text-sm flex items-center justify-center gap-2 hover:border-emerald-400 hover:text-emerald-700 transition-colors"
           >
             <ShoppingBag size={16} /> Buyer admin sign in
           </button>
@@ -249,26 +249,26 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) =
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-black text-white flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="max-w-md w-full bg-zinc-900/90 backdrop-blur-xl rounded-3xl p-8 border border-brand-500/20 shadow-2xl space-y-6 relative z-10">
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-violet-50 dark:from-zinc-950 dark:via-zinc-950 dark:to-ink text-neutral-900 dark:text-white flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="max-w-md w-full bg-white dark:bg-zinc-900/90 backdrop-blur-xl rounded-3xl p-8 border border-neutral-200 dark:border-brand-500/20 shadow-2xl space-y-6 relative z-10">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-400 mx-auto flex items-center justify-center font-bold border border-brand-500/20">
             <Lock size={22} />
           </div>
-          <h1 className="font-serif font-bold text-xl text-white">Reset Admin Password</h1>
-          <p className="text-xs text-zinc-400">Enter your official admin email address to receive reset instructions.</p>
+          <h1 className="font-serif font-bold text-xl text-neutral-900 dark:text-white">Reset admin password</h1>
+          <p className="text-xs text-neutral-500 dark:text-zinc-400">Enter your official admin email address to receive reset instructions.</p>
         </div>
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-950/50 border border-emerald-800/50 text-center space-y-3">
+          <div className="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/50 text-center space-y-3">
             <CheckCircle2 size={36} className="text-emerald-400 mx-auto" />
-            <h3 className="text-sm font-bold text-emerald-300">Reset Link Dispatched!</h3>
-            <p className="text-xs text-zinc-400">
-              We have sent verification instructions to <span className="font-semibold text-zinc-200">{email || 'your email'}</span>.
+            <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-300">Reset Link Dispatched!</h3>
+            <p className="text-xs text-neutral-600 dark:text-zinc-400">
+              We have sent verification instructions to <span className="font-semibold text-neutral-900 dark:text-zinc-200">{email || 'your email'}</span>.
             </p>
             <button
               onClick={() => setCurrentTab('login')}
-              className="mt-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-500 to-violet-500 text-zinc-950 font-bold text-xs shadow-md hover:opacity-90 transition-all"
+              className="mt-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-500 to-violet-500 text-white font-bold text-xs shadow-md hover:opacity-90 transition-all"
             >
               Return to Login
             </button>
@@ -276,20 +276,20 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) =
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-1.5">Admin Email Address</label>
+              <label className="text-xs font-semibold text-neutral-700 dark:text-zinc-300 block mb-1.5">Admin email address</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="admin@sellart.in"
-                className="w-full p-2.5 rounded-xl bg-zinc-800/90 border border-zinc-700/80 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-800/90 border border-neutral-200 dark:border-zinc-700/80 text-xs text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-zinc-500 focus:outline-none focus:border-brand-500"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-brand-500 to-violet-500 text-zinc-950 font-bold text-xs shadow-lg flex items-center justify-center gap-2 hover:opacity-95 transition-all"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-brand-500 to-violet-500 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2 hover:opacity-95 transition-all"
             >
               <span>Send Password Reset Link</span>
             </button>
@@ -298,7 +298,7 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) =
               <button
                 type="button"
                 onClick={() => setCurrentTab('login')}
-                className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
+                className="text-xs font-semibold text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
               >
                 ← Back to Login
               </button>
@@ -350,17 +350,17 @@ export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLogin
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-ink via-emerald-950 to-ink flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-ink dark:via-emerald-950 dark:to-ink flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-300/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-fuchsia-400/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl space-y-6 relative z-10 animate-in fade-in zoom-in duration-300">
+      <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-3xl p-8 shadow-2xl space-y-6 relative z-10 animate-in fade-in zoom-in duration-300">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 rounded-2xl bg-emerald-700 mx-auto flex items-center justify-center text-emerald-100 shadow-lg">
             <ShoppingBag size={28} />
           </div>
           <div>
-            <h1 className="font-serif font-bold text-2xl text-emerald-800">Buyer Admin</h1>
+            <h1 className="font-serif font-bold text-2xl text-emerald-800 dark:text-emerald-300">Buyer Admin</h1>
             <p className="text-xs text-zinc-500 mt-1 font-medium tracking-wide">
               Orders, returns, coupons and the Kalivo storefront
             </p>
@@ -376,7 +376,7 @@ export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLogin
 
         <form onSubmit={handleLogin} noValidate className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-zinc-700 block mb-1.5">Email</label>
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">Email</label>
             <div className="relative">
               <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
@@ -385,12 +385,12 @@ export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLogin
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="username"
                 placeholder="buyer.team@kalivo.in"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-zinc-200 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold text-zinc-700 block mb-1.5">Password</label>
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">Password</label>
             <div className="relative">
               <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
@@ -399,7 +399,7 @@ export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLogin
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-zinc-200 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
               />
               <button
                 type="button"
@@ -429,11 +429,11 @@ export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLogin
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-zinc-200 space-y-1">
+        <div className="text-center pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
           <button
             type="button"
             onClick={() => setCurrentTab('login')}
-            className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900"
+            className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
           >
             ← Main admin login
           </button>

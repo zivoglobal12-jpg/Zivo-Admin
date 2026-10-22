@@ -412,11 +412,11 @@ export const EmployeesPage: React.FC = () => {
       </Panel>
 
       {editing ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4">
             <div className="flex items-start justify-between">
               <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">Edit {editing.employee.name}</h2>
-              <button onClick={() => setEditing(null)} className="text-neutral-400 hover:text-neutral-700" aria-label="Close">
+              <button onClick={() => setEditing(null)} className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white" aria-label="Close">
                 <X size={18} />
               </button>
             </div>
@@ -450,7 +450,7 @@ export const EmployeesPage: React.FC = () => {
       ) : null}
 
       {resetting ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4">
             <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">Reset password</h2>
             <p className="text-xs text-neutral-500">{resetting.employee.email}</p>

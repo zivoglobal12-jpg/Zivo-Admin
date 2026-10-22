@@ -530,7 +530,7 @@ export function App() {
           {/* Mobile Drawer Overlay Backdrop */}
           {mobileMenuOpen && (
             <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200"
+              className="fixed inset-0 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200"
               onClick={() => setMobileMenuOpen(false)}
             />
           )}

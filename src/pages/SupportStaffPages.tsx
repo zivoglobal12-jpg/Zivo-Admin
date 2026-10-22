@@ -203,7 +203,7 @@ export const SupportTicketsPage: React.FC<SupportStaffPagesProps> = ({ setCurren
 
       {/* Ticket Details Popup Modal */}
       {ticketModalItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-2xl w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative space-y-5 animate-in fade-in">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
               <div className="flex items-center gap-3">

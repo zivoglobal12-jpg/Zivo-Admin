@@ -114,13 +114,13 @@ const StatCard: React.FC<{ title: string; value: React.ReactNode; hint?: string;
 );
 
 const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => (
-  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true">
+  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div
       className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4`}
     >
       <div className="flex items-start justify-between gap-4">
         <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">{title}</h2>
-        <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700" aria-label="Close">
+        <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white" aria-label="Close">
           <X size={18} />
         </button>
       </div>
@@ -131,7 +131,7 @@ const Modal: React.FC<{ title: string; onClose: () => void; children: React.Reac
 
 /** Slide-over used for record details. */
 const Drawer: React.FC<{ title: string; subtitle?: string; onClose: () => void; children: React.ReactNode }> = ({ title, subtitle, onClose, children }) => (
-  <div className="fixed inset-0 z-[55] flex justify-end bg-black/40" onClick={onClose}>
+  <div className="fixed inset-0 z-[55] flex justify-end bg-neutral-900/25 dark:bg-black/40" onClick={onClose}>
     <div
       className="w-full max-w-xl h-full overflow-y-auto bg-neutral-50 dark:bg-zinc-950 border-l border-neutral-200 dark:border-zinc-800 p-5 space-y-5"
       onClick={(e) => e.stopPropagation()}
@@ -141,7 +141,7 @@ const Drawer: React.FC<{ title: string; subtitle?: string; onClose: () => void; 
           <h2 className="font-serif font-bold text-xl text-neutral-900 dark:text-white">{title}</h2>
           {subtitle ? <p className="text-xs text-neutral-500 mt-0.5">{subtitle}</p> : null}
         </div>
-        <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700" aria-label="Close">
+        <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white" aria-label="Close">
           <X size={20} />
         </button>
       </div>

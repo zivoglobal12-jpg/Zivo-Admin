@@ -194,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Help Modal */}
       {helpOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative">
             <button
               onClick={() => setHelpOpen(false)}

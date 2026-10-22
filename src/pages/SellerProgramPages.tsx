@@ -118,7 +118,7 @@ const EntriesReview: React.FC<{ exhibition: AdminExhibition; back: () => void }>
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={back} className="p-2 rounded-xl border border-neutral-200 dark:border-zinc-800 text-neutral-500 hover:text-neutral-900">
+        <button onClick={back} className="p-2 rounded-xl border border-neutral-200 dark:border-zinc-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
           <ArrowLeft size={16} />
         </button>
         <div>
@@ -376,7 +376,7 @@ const ExhibitionsManager: React.FC = () => {
       )}
 
       {draft ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">{draft.id ? 'Edit exhibition' : 'New exhibition'}</h2>

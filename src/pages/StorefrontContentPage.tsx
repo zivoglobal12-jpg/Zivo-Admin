@@ -59,10 +59,10 @@ const RowControls: React.FC<{ index: number; count: number; onMove: (d: -1 | 1) 
   onRemove,
 }) => (
   <div className="flex items-center gap-0.5 shrink-0">
-    <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1 text-neutral-400 hover:text-neutral-900 disabled:opacity-30" title="Move up">
+    <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30" title="Move up">
       <ArrowUp size={14} />
     </button>
-    <button onClick={() => onMove(1)} disabled={index === count - 1} className="p-1 text-neutral-400 hover:text-neutral-900 disabled:opacity-30" title="Move down">
+    <button onClick={() => onMove(1)} disabled={index === count - 1} className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30" title="Move down">
       <ArrowDown size={14} />
     </button>
     <button onClick={onRemove} className="p-1 text-neutral-400 hover:text-rose-500" title="Remove">

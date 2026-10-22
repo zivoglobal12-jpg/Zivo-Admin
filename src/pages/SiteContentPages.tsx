@@ -106,10 +106,10 @@ const BlockEditor: React.FC<{
           ))}
         </select>
         <span className="text-[11px] text-neutral-400 flex-1 truncate">{BLOCK_TYPES.find((t) => t.type === block.type)?.hint}</span>
-        <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1 text-neutral-400 hover:text-neutral-900 disabled:opacity-30" title="Move up">
+        <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30" title="Move up">
           <ArrowUp size={14} />
         </button>
-        <button onClick={() => onMove(1)} disabled={index === count - 1} className="p-1 text-neutral-400 hover:text-neutral-900 disabled:opacity-30" title="Move down">
+        <button onClick={() => onMove(1)} disabled={index === count - 1} className="p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30" title="Move down">
           <ArrowDown size={14} />
         </button>
         <button onClick={onRemove} className="p-1 text-neutral-400 hover:text-rose-500" title="Remove block">
@@ -223,7 +223,7 @@ const PageEditor: React.FC<{ initial: PageDraft; onClose: (saved: boolean) => vo
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => onClose(false)} className="p-2 rounded-xl border border-neutral-200 dark:border-zinc-800 text-neutral-500 hover:text-neutral-900">
+          <button onClick={() => onClose(false)} className="p-2 rounded-xl border border-neutral-200 dark:border-zinc-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
             <ArrowLeft size={16} />
           </button>
           <div>
@@ -667,7 +667,7 @@ export const ArticlesPage: React.FC = () => {
       )}
 
       {draft ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
           <div className="w-full max-w-3xl rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">{draft.id ? 'Edit article' : 'New article'}</h2>

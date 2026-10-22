@@ -229,7 +229,7 @@ export const NotificationsPage: React.FC<SystemPagesProps> = ({ setCurrentTab })
 
       {/* FULL DETAIL VIEW POPUP MODAL */}
       {selectedNotification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-xs animate-fade-in">
           <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-neutral-200 dark:border-zinc-800 max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-up">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">

@@ -519,7 +519,7 @@ export const AppContentPage: React.FC = () => {
 
       {/* Modal for Add / Edit FAQ */}
       {faqModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/30 dark:bg-black/50 p-4">
           <div className="bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
               {editingFaq.id ? 'Edit FAQ Item' : 'Create New FAQ Item'}

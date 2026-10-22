@@ -81,7 +81,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const hasResults = filteredArtworks.length > 0 || filteredSellers.length > 0 || filteredReviewers.length > 0 || filteredOffers.length > 0 || filteredInventory.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-20 px-2 sm:px-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-20 px-2 sm:px-4 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm animate-fade-in" onClick={onClose}>
       <div 
         className="relative w-full max-w-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}

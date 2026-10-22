@@ -76,7 +76,7 @@ const Modal: React.FC<{ title: string; onClose: () => void; children: React.Reac
   children,
   footer,
 }) => (
-  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+  <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm">
     <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-premium p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div className="flex items-center justify-between">
         <h2 className="font-serif font-bold text-lg text-neutral-900 dark:text-white">{title}</h2>
@@ -566,7 +566,7 @@ export const CouponsPage: React.FC = () => {
                 onClick={() => setDeleteTarget(c)}
                 title={c.uses ? 'Used on orders — switch it off instead' : 'Delete coupon'}
                 disabled={c.uses > 0}
-                className="p-1.5 rounded-lg bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-neutral-300 hover:text-rose-500 disabled:opacity-30 disabled:hover:text-neutral-700"
+                className="p-1.5 rounded-lg bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-neutral-300 hover:text-rose-500 disabled:opacity-30 disabled:hover:text-neutral-700 dark:hover:text-white"
               >
                 <Trash2 size={15} />
               </button>

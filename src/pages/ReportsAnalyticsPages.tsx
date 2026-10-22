@@ -240,7 +240,7 @@ export const ReportsDashboardPage: React.FC<ReportsAnalyticsPagesProps> = () => 
 
       {/* CREATE TAX PDF MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-3xl border border-neutral-200 dark:border-zinc-800 p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
               <h3 className="text-lg font-bold text-neutral-900 dark:text-white font-serif">Create Seller Tax & Escrow PDF</h3>

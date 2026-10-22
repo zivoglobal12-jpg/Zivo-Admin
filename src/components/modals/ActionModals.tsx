@@ -19,7 +19,7 @@ export const ConfirmDeleteModal: React.FC<ModalProps & { title: string; onConfir
 }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative animate-in fade-in">
         <button onClick={onClose} className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
           <X size={18} />
@@ -51,7 +51,7 @@ export const SuspendSellerModal: React.FC<ModalProps & { seller: Seller; onSuspe
   const [reason, setReason] = useState('');
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
           <X size={18} />
@@ -93,7 +93,7 @@ export const ApproveArtworkModal: React.FC<ModalProps & { artwork: Artwork; onAp
 }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
           <X size={18} />
@@ -153,7 +153,7 @@ export const AssignReviewerModal: React.FC<ModalProps & { artwork: Artwork; onAs
   const selectedRev = reviewers.find(r => r._id === selectedRevId) || reviewers[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
           <X size={18} />
@@ -251,7 +251,7 @@ export const CreateOfferModal: React.FC<ModalProps & { artwork: Artwork; onCreat
   const diffPct = Number((((offerAmount - artwork.expectedPrice) / artwork.expectedPrice) * 100).toFixed(1));
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-neutral-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 border border-neutral-200 dark:border-zinc-800 shadow-2xl relative">
         <button onClick={onClose} className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
           <X size={18} />

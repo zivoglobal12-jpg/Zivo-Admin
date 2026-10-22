@@ -620,7 +620,7 @@ export const SellerVerificationPage: React.FC<SellerPagesProps> = ({ setCurrentT
 
       {/* Aadhaar Verification Modal */}
       {aadhaarModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/30 dark:bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-md p-6 shadow-premium border border-neutral-200 dark:border-zinc-800">
             <h2 className="font-serif text-xl font-bold text-neutral-900 dark:text-white mb-2">Aadhaar eKYC Verification</h2>
             <p className="text-sm text-neutral-500 mb-6">Verify {aadhaarModal.name}'s identity via UIDAI OTP.</p>
