@@ -5,6 +5,7 @@ import { SafeImage } from '../components/common/SafeImage';
 import { AdminUser, changeAdminPasswordApi, fetchAdminProfileApi, setStoredUser } from '../services/api';
 import { AuditEntry, MyProfile, fetchMyActivityApi, updateMyProfileApi } from '../services/insightsApi';
 import { formatDateTime } from './BuyerCommercePages';
+import { SkeletonForm } from '../components/common/Skeleton';
 
 /**
  * @route /profile — opened from the profile card at the bottom of the sidebar.
@@ -47,6 +48,7 @@ export const AdminProfilePage: React.FC<{
   onLogout?: () => void;
 }> = ({ adminUser, onProfileUpdated, darkMode, setDarkMode, onLogout }) => {
   const [me, setMe] = useState<MyProfile | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [saving, setSaving] = useState(false);
@@ -64,6 +66,7 @@ export const AdminProfilePage: React.FC<{
 
   const load = () => {
     fetchAdminProfileApi().then((res) => {
+      setLoaded(true);
       if (res.success && res.admin) {
         const a = res.admin as unknown as MyProfile;
         setMe(a);
@@ -146,6 +149,22 @@ export const AdminProfilePage: React.FC<{
 
   const avatar = me?.avatarUrl || me?.avatar || adminUser?.avatar || '';
   const strength = newPassword.length >= 12 && /[A-Z]/.test(newPassword) && /\d/.test(newPassword) ? 'Strong' : newPassword.length >= 8 ? 'Good' : newPassword ? 'Weak' : '';
+
+  if (!loaded) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">My Profile</h1>
+          <p className="text-xs text-neutral-500">Your details, password, preferences and recent activity.</p>
+        </div>
+        <SkeletonForm fields={4} />
+        <div className="grid lg:grid-cols-2 gap-6">
+          <SkeletonForm fields={2} />
+          <SkeletonForm fields={2} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">

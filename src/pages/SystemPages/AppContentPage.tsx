@@ -25,6 +25,7 @@ import {
   saveHelpContactApi 
 } from '../../services/api';
 import { toast } from 'sonner';
+import { SkeletonForm } from '../../components/common/Skeleton';
 
 export const AppContentPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'about' | 'help'>('about');
@@ -218,10 +219,7 @@ export const AppContentPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-neutral-500">
-          <RefreshCw className="animate-spin mr-2" size={20} />
-          Loading content settings...
-        </div>
+        <SkeletonForm fields={6} />
       ) : activeTab === 'about' ? (
         /* TAB 1: ABOUT ZIVO MANAGEMENT */
         <div className="space-y-6">

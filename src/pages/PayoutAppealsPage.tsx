@@ -19,6 +19,7 @@ import {
 } from '../services/payoutAppealsApi';
 import { actOnWithdrawalApi, revealWithdrawalBankApi } from '../services/opsApi';
 import { useRoute } from '../services/router';
+import { SkeletonList } from '../components/common/Skeleton';
 
 /**
  * @route /payout-appeals (opened from Products)
@@ -154,7 +155,7 @@ export const PayoutAppealsPage: React.FC<{ back?: () => void; title?: string }> 
             ))}
           </div>
           {loading && !appeals.length ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <SkeletonList count={4} actions />
           ) : appeals.length ? (
             appeals.map((a) => <AppealCard key={a.id} appeal={a} decide={(kind) => setDecision({ appeal: a, kind })} />)
           ) : (
@@ -164,7 +165,7 @@ export const PayoutAppealsPage: React.FC<{ back?: () => void; title?: string }> 
       ) : (
         <div className="space-y-3">
           {loading && !withdrawals.length ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <SkeletonList count={4} thumb={false} actions />
           ) : withdrawals.length ? (
             withdrawals.map((w) => (
               <WithdrawalCard key={w.id} w={w} payoutsEnabled={!!summary?.payoutsEnabled} pay={() => setPaying(w)} sync={() => sync(w)} />

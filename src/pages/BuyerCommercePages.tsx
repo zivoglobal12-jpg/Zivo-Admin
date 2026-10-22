@@ -39,6 +39,7 @@ import {
   fetchHeldArtworksApi,
 } from '../services/api';
 import { useUrlList } from '../services/router';
+import { SkeletonDetail } from '../components/common/Skeleton';
 
 const PAGE_SIZE = 20;
 
@@ -407,7 +408,7 @@ export const BuyerDetailsPage: React.FC<Pick<CommerceNav, 'openOrder'> & { buyer
   }
 
   if (isLoading) {
-    return <p className="text-xs font-semibold text-neutral-500">Loading buyer profile…</p>;
+    return <SkeletonDetail media={false} />;
   }
 
   if (error || !buyer) {
@@ -893,7 +894,7 @@ export const BuyerOrderDetailsPage: React.FC<Pick<CommerceNav, 'openBuyer'> & { 
   }
 
   if (isLoading && !order) {
-    return <p className="text-xs font-semibold text-neutral-500">Loading order…</p>;
+    return <SkeletonDetail media={false} />;
   }
 
   if (error || !order) {

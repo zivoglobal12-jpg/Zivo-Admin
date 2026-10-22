@@ -19,6 +19,7 @@ import {
 } from '../services/productsApi';
 import { fetchPayoutAppealSummaryApi, type PayoutAppealSummary } from '../services/payoutAppealsApi';
 import { useRoute } from '../services/router';
+import { SkeletonCardGrid, SkeletonDetail } from '../components/common/Skeleton';
 
 /**
  * @route /products
@@ -229,7 +230,7 @@ export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ ope
       {error ? <ErrorNotice message={error} onRetry={refresh} /> : null}
 
       {loading && !rows.length ? (
-        <p className="text-sm text-neutral-500">Loading products…</p>
+        <SkeletonCardGrid count={8} />
       ) : rows.length ? (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
           {rows.map((p) => (
@@ -338,7 +339,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
   };
 
   if (error) return <ErrorNotice message={error} onRetry={load} />;
-  if (!p) return <p className="text-sm text-neutral-500">Loading…</p>;
+  if (!p) return <SkeletonDetail />;
 
   // The seller's own upload (the public fields hold the warehouse detailing once live).
   const orig = p.sellerOriginal || {

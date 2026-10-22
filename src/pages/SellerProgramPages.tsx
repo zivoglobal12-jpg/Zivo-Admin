@@ -19,6 +19,7 @@ import {
   fetchExhibitionEntriesApi,
   saveExhibitionApi,
 } from '../services/api';
+import { SkeletonList } from '../components/common/Skeleton';
 
 const PRIMARY_BUTTON =
   'px-4 py-2 rounded-xl gold-gradient-bg text-white font-bold text-xs shadow-premium flex items-center gap-1.5 disabled:opacity-50';
@@ -129,7 +130,7 @@ const EntriesReview: React.FC<{ exhibition: AdminExhibition; back: () => void }>
         </div>
       </div>
       {error ? <ErrorNotice message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
-      {!entries && !error ? <div className="h-40 rounded-2xl bg-neutral-100 dark:bg-zinc-800 animate-pulse" /> : null}
+      {!entries && !error ? <SkeletonList count={3} /> : null}
       {entries && entries.length === 0 ? (
         <EmptyState icon={CalendarRange} title="No entries yet" description="Sellers see this exhibition in their app and can submit live artworks until the deadline." />
       ) : null}

@@ -4,6 +4,7 @@ import { NavigationTab, MetadataOption } from '../../types';
 import { fetchMetadataApi, createMetadataApi, updateMetadataApi, deleteMetadataApi } from '../../services/api';
 import { ConfirmationModal } from '../../components/forms/FormComponents';
 import { toast } from 'sonner';
+import { SkeletonList } from '../../components/common/Skeleton';
 
 interface Props {
   setCurrentTab: (tab: NavigationTab) => void;
@@ -193,9 +194,8 @@ export function MetadataSettingsPage({ setCurrentTab }: Props) {
       {/* Table */}
       <div className="bg-white dark:bg-surface-darkCard rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-800 overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center text-neutral-500">
-            <Loader2 className="w-8 h-8 animate-spin text-primary-500 mb-4" />
-            <p>Loading metadata options...</p>
+          <div className="p-4">
+            <SkeletonList count={6} thumb={false} className="space-y-2" />
           </div>
         ) : (
           <div className="overflow-x-auto">

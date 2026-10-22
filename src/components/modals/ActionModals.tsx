@@ -5,6 +5,7 @@ import { SafeImage } from '../common/SafeImage';
 import { X, CheckCircle2, AlertTriangle, UserCheck, ShieldAlert, Tag, ShoppingBag, CreditCard, Sparkles, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { getAllReviewersApi } from '../../services/api';
+import { SkeletonList } from '../common/Skeleton';
 
 interface ModalProps {
   isOpen: boolean;
@@ -170,7 +171,7 @@ export const AssignReviewerModal: React.FC<ModalProps & { artwork: Artwork; onAs
 
         <div className="space-y-4">
           {isLoading ? (
-            <div className="py-8 text-center text-xs text-neutral-500 font-semibold">Loading reviewers...</div>
+            <SkeletonList count={3} className="space-y-2" />
           ) : reviewers.length === 0 ? (
             <div className="py-8 text-center text-xs text-neutral-500 font-semibold">No reviewers found.</div>
           ) : (

@@ -38,6 +38,7 @@ interface SellerPagesProps {
 
 export const SellersPage: React.FC<SellerPagesProps> = ({ setCurrentTab, setSelectedSeller }) => {
   const [sellers, setSellers] = useState<Seller[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
@@ -53,12 +54,15 @@ export const SellersPage: React.FC<SellerPagesProps> = ({ setCurrentTab, setSele
       search: searchTerm,
       ...filters
     };
-    fetchSellersApi(params).then(res => {
-      if (res.success) {
-        setSellers(res.data);
-        if (res.pagination) setTotalCount(res.pagination.total);
-      }
-    });
+    setIsLoading(true);
+    fetchSellersApi(params)
+      .then(res => {
+        if (res.success) {
+          setSellers(res.data);
+          if (res.pagination) setTotalCount(res.pagination.total);
+        }
+      })
+      .finally(() => setIsLoading(false));
   }, [currentPage, searchTerm, filters]);
 
   const handleExport = async () => {
@@ -200,6 +204,7 @@ export const SellersPage: React.FC<SellerPagesProps> = ({ setCurrentTab, setSele
       <DataTable
         data={sellers}
         columns={columns}
+        isLoading={isLoading && !sellers.length}
         serverSide={true}
         totalCount={totalCount}
         pageSize={10}

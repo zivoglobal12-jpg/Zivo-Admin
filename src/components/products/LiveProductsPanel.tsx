@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Eye, Film, Images, RefreshCw, Search, Store } from 'lucide-react';
 import { SafeImage } from '../common/SafeImage';
+import { SkeletonCardGrid } from '../common/Skeleton';
 import { ErrorNotice, formatDateTime } from '../../pages/BuyerCommercePages';
 import { LiveProduct, fetchLiveProductsApi } from '../../services/insightsApi';
 
@@ -86,7 +87,7 @@ export const LiveProductsPanel: React.FC = () => {
       </div>
 
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
-      {loading && !rows.length ? <p className="text-sm text-neutral-500">Loading…</p> : null}
+      {loading && !rows.length ? <SkeletonCardGrid count={8} /> : null}
 
       {shown.length ? (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">

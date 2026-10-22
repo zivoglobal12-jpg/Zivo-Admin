@@ -31,6 +31,7 @@ import {
 import { Language } from '../data/languages';
 import { changeAdminPasswordApi, fetchNotificationsApi, sendBroadcastNotificationApi, deleteNotificationApi } from '../services/api';
 import { toast } from 'sonner';
+import { SkeletonList } from '../components/common/Skeleton';
 
 interface SystemPagesProps {
   setCurrentTab: (tab: NavigationTab) => void;
@@ -163,9 +164,7 @@ export const NotificationsPage: React.FC<SystemPagesProps> = ({ setCurrentTab })
       </div>
 
       {loading ? (
-        <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-3xl border border-neutral-200 dark:border-zinc-800 text-neutral-400 text-xs flex items-center justify-center gap-2">
-          <RefreshCw size={16} className="animate-spin text-gold-500" /> Loading system notifications...
-        </div>
+        <SkeletonList count={5} />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-3xl border border-neutral-200 dark:border-zinc-800 text-neutral-400 text-xs">
           No broadcast notifications found for the selected filter.

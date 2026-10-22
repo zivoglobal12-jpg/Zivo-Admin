@@ -11,6 +11,7 @@ import {
   fetchStorefrontContentApi,
   saveStorefrontSectionApi,
 } from '../services/api';
+import { SkeletonForm } from '../components/common/Skeleton';
 
 const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-neutral-400';
 const ADD_BUTTON = 'text-[11px] font-bold text-gold-600 flex items-center gap-1 disabled:opacity-40';
@@ -450,7 +451,7 @@ export const StorefrontContentPage: React.FC = () => {
       </div>
 
       {error ? <ErrorNotice message={error} onRetry={() => setReloadKey((k) => k + 1)} /> : null}
-      {!content && !error ? <div className="h-64 rounded-2xl bg-neutral-100 dark:bg-zinc-800 animate-pulse" /> : null}
+      {!content && !error ? <SkeletonForm fields={6} /> : null}
 
       {content ? (
         <>

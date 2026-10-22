@@ -333,7 +333,7 @@ export function DataTable<T extends { id: string }>({
                   <td className="p-4" />
                   {columns.map((col) => (
                     <td key={col.key} className="p-4">
-                      <div className="h-3 w-full max-w-[10rem] rounded bg-neutral-100 dark:bg-zinc-800 animate-pulse" />
+                      <div className="skeleton h-3 w-full max-w-[10rem] rounded" />
                     </td>
                   ))}
                   {actions && <td className="p-4" />}

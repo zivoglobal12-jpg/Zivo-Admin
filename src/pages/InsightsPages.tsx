@@ -55,6 +55,7 @@ import {
   fetchOperationsApi,
 } from '../services/insightsApi';
 import { useRoute } from '../services/router';
+import { Skeleton, SkeletonDashboard, SkeletonList } from '../components/common/Skeleton';
 
 /* ───────────────────────────── shared bits ───────────────────────────── */
 
@@ -152,7 +153,6 @@ const Thumb: React.FC<{ src?: string; size?: string }> = ({ src, size = 'w-10 h-
     </div>
   );
 
-const Loading = () => <p className="text-sm text-neutral-500">Loading…</p>;
 
 /* Audit action → readable text */
 const ACTION_TEXT: Record<string, string> = {
@@ -190,6 +190,8 @@ const ActivityList: React.FC<{ rows: AuditEntry[] }> = ({ rows }) =>
 
 type Nav = { setCurrentTab: (tab: NavigationTab) => void };
 
+const DASH_STATS = 4;
+
 /* ───────────────────────────── Dashboard ───────────────────────────── */
 
 export const DashboardPage: React.FC<Nav & { onSelectArtwork?: (a: any) => void }> = ({ setCurrentTab }) => {
@@ -205,7 +207,7 @@ export const DashboardPage: React.FC<Nav & { onSelectArtwork?: (a: any) => void 
       </Header>
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
       {!d ? (
-        loading ? <Loading /> : null
+        loading ? <SkeletonDashboard stats={DASH_STATS} /> : null
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -326,7 +328,7 @@ export const OperationsDashboardPage: React.FC<Nav & { onSelectArtwork?: (a: any
       </Header>
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
       {!d ? (
-        loading ? <Loading /> : null
+        loading ? <SkeletonDashboard stats={DASH_STATS} /> : null
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -529,7 +531,7 @@ export const AnalyticsPage: React.FC<Nav> = () => {
       </Header>
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
       {!d ? (
-        loading ? <Loading /> : null
+        loading ? <SkeletonDashboard stats={DASH_STATS} /> : null
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
@@ -888,6 +890,20 @@ export const AuditLogPage: React.FC<Nav> = () => {
             ))}
           </tbody>
         </table>
+        {loading && !rows.length ? (
+          <div className="p-4 space-y-4" role="status" aria-busy="true">
+            <span className="sr-only">Loading audit log…</span>
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4">
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-3 flex-1 max-w-[14rem]" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-3 w-24 hidden md:block" />
+              </div>
+            ))}
+          </div>
+        ) : null}
         {!rows.length && !loading ? <Empty text="No audit entries match." /> : null}
       </div>
 
@@ -1029,7 +1045,7 @@ export const CounterOffersPage: React.FC<Nav> = () => {
       </div>
 
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
-      {loading && !rows.length ? <Loading /> : null}
+      {loading && !rows.length ? <SkeletonList count={5} /> : null}
 
       <div className="space-y-3">
         {shown.map((r) => (
@@ -1151,7 +1167,7 @@ export const NegotiationsPage: React.FC<Nav> = () => {
 
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-2">
-          {loading && !rows.length ? <Loading /> : null}
+          {loading && !rows.length ? <SkeletonList count={5} /> : null}
           {rows.map((r) => (
             <button
               key={r.id}

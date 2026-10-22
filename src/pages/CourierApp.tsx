@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 import { Camera, CheckCircle2, ChevronLeft, LogOut, MapPin, Phone, RefreshCw, Truck } from 'lucide-react';
 import { CourierTask, courierApi, courierSession } from '../services/opsApi';
+import { SkeletonDetail, SkeletonList } from '../components/common/Skeleton';
 
 /**
  * @route /courier
@@ -100,7 +101,7 @@ const SignIn: React.FC<{ onSignedIn: (p: { id: string; name: string }) => void }
       <h1 className="text-lg font-bold">Who is delivering?</h1>
       <p className="text-xs text-neutral-500">Delivery people are added by an admin under Delivery → Delivery people.</p>
       {people === null ? (
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <SkeletonList count={3} />
       ) : people.length ? (
         people.map((p) => (
           <button
@@ -166,7 +167,7 @@ const TaskBoard: React.FC = () => {
         </button>
       </div>
       {tasks === null ? (
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <SkeletonList count={4} />
       ) : tasks.length ? (
         tasks.map((t) => (
           <button key={t.id} onClick={() => setOpenId(t.id)} className="w-full bg-white rounded-2xl p-3 flex gap-3 text-left shadow-sm">
@@ -218,7 +219,7 @@ const TaskView: React.FC<{ id: string; back: () => void }> = ({ id, back }) => {
     }
   };
 
-  if (!task) return <p className="text-sm text-neutral-500">Loading…</p>;
+  if (!task) return <SkeletonDetail />;
   const a = task.pickupAddress;
   const mapQuery = encodeURIComponent(`${a.line1}, ${a.city} ${a.pincode}`);
 

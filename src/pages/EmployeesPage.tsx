@@ -14,6 +14,7 @@ import {
   updateEmployeeApi,
   verifyEmployeeEmailOtpApi,
 } from '../services/employeeApi';
+import { SkeletonList } from '../components/common/Skeleton';
 
 /**
  * @route /create-employee  (main admin only)
@@ -265,7 +266,7 @@ export const EmployeesPage: React.FC = () => {
           ) : undefined
         }
       >
-        {loading && !pages.length ? <p className="text-sm text-neutral-500">Loading pages…</p> : <PageChecklist pages={pages} selected={selected} onChange={setSelected} />}
+        {loading && !pages.length ? <SkeletonList count={4} thumb={false} className="space-y-2" /> : <PageChecklist pages={pages} selected={selected} onChange={setSelected} />}
       </Panel>
 
       {selected.length ? (
@@ -365,7 +366,7 @@ export const EmployeesPage: React.FC = () => {
 
       <Panel title={`Employees (${employees.length})`}>
         {loading && !employees.length ? (
-          <p className="text-sm text-neutral-500">Loading…</p>
+          <SkeletonList count={3} />
         ) : employees.length ? (
           <div className="divide-y divide-neutral-100 dark:divide-zinc-800">
             {employees.map((e) => (

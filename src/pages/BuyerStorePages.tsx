@@ -49,6 +49,7 @@ import {
   updateCouponApi,
 } from '../services/api';
 import { useUrlList } from '../services/router';
+import { Skeleton } from '../components/common/Skeleton';
 
 const PRIMARY_BUTTON =
   'px-4 py-2 rounded-xl gold-gradient-bg text-white font-bold text-xs shadow-premium flex items-center gap-1.5 disabled:opacity-50';
@@ -190,7 +191,7 @@ export const BuyerDashboardPage: React.FC<{ setCurrentTab: (tab: NavigationTab) 
       {!data && !error ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-neutral-100 dark:bg-zinc-800 animate-pulse" />
+            <Skeleton key={i} className="h-28" rounded="rounded-2xl" />
           ))}
         </div>
       ) : null}

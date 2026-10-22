@@ -58,6 +58,7 @@ import {
   saveDeliveryPersonApi,
   saveInspectionApi,
 } from '../services/opsApi';
+import { Skeleton, SkeletonDetail } from '../components/common/Skeleton';
 
 /* ───────────────────────────────────────────────────────────── shared bits ── */
 
@@ -197,6 +198,21 @@ const AuditList: React.FC<{ items?: AuditEntry[] }> = ({ items }) =>
   ) : (
     <p className="text-xs text-neutral-500">No audit entries.</p>
   );
+
+/** Placeholder for the side drawers while a record loads. */
+const SkeletonDrawer: React.FC = () => (
+  <div className="space-y-5" role="status" aria-busy="true">
+    <span className="sr-only">Loading…</span>
+    <Skeleton className="h-40 w-full" rounded="rounded-2xl" />
+    {Array.from({ length: 6 }).map((_, i) => (
+      <div key={i} className="flex justify-between gap-4">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-3 w-36" />
+      </div>
+    ))}
+    <Skeleton className="h-10 w-full" rounded="rounded-xl" />
+  </div>
+);
 
 function useServerList<T, S>(
   fetchList: (q: { status?: string; search?: string; page?: number; limit?: number }) => Promise<{ success: boolean; data?: T[]; message?: string; pagination?: { total: number } }>,
@@ -520,15 +536,19 @@ const CreatePickupModal: React.FC<{ people: DeliveryPerson[]; onClose: () => voi
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label className={LABEL}>Seller *</label>
-          <select className={FIELD} value={sellerId} onChange={(e) => setSellerId(e.target.value)}>
-            <option value="">{sellers === null ? 'Loading…' : sellers.length ? 'Choose a seller' : 'No seller has an accepted artwork'}</option>
-            {(sellers || []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} · {s.phone}
-                {s.city ? ` · ${s.city}` : ''}
-              </option>
-            ))}
-          </select>
+          {sellers === null ? (
+            <Skeleton className="h-[42px] w-full" rounded="rounded-xl" />
+          ) : (
+            <select className={FIELD} value={sellerId} onChange={(e) => setSellerId(e.target.value)}>
+              <option value="">{sellers.length ? 'Choose a seller' : 'No seller has an accepted artwork'}</option>
+              {sellers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} · {s.phone}
+                  {s.city ? ` · ${s.city}` : ''}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className="space-y-1.5">
           <label className={LABEL}>Product *</label>
@@ -657,7 +677,7 @@ const DeliveryTaskDrawer: React.FC<{
     <Drawer title={task?.taskNumber || 'Pickup'} subtitle={task ? `Created ${formatDateTime(task.createdAt)} by ${task.createdBy || 'admin'}` : ''} onClose={onClose}>
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
       {!task ? (
-        !error && <p className="text-sm text-neutral-500">Loading…</p>
+        !error && <SkeletonDrawer />
       ) : (
         <>
           <div className="flex items-center gap-3">
@@ -998,7 +1018,7 @@ const VerificationDetail: React.FC<{ id: string; back: () => void }> = ({ id, ba
   };
 
   if (error) return <ErrorNotice message={error} onRetry={load} />;
-  if (!review || !checklist) return <p className="text-sm text-neutral-500">Loading…</p>;
+  if (!review || !checklist) return <SkeletonDetail />;
   const a = review.artwork;
   const images = [a?.imageUrl, ...(a?.additionalImages || [])].filter(Boolean) as string[];
 
@@ -1393,7 +1413,7 @@ const WithdrawalDrawer: React.FC<{ id: string; onClose: () => void; onChanged: (
     <Drawer title={r?.requestNumber || 'Withdrawal'} subtitle={r ? `Requested ${formatDateTime(r.createdAt)}` : ''} onClose={onClose}>
       {error ? <ErrorNotice message={error} onRetry={load} /> : null}
       {!r ? (
-        !error && <p className="text-sm text-neutral-500">Loading…</p>
+        !error && <SkeletonDrawer />
       ) : (
         <>
           <div className="flex items-center gap-3">

@@ -12,6 +12,7 @@ import { ConfirmationModal } from '../components/forms/FormComponents';
 import { storageService } from '../services/storageService';
 import { EmptyState } from '../components/common/EmptyState';
 import { getAssignmentsHistoryApi, getAllReviewersApi, updateReviewerStatusApi, deleteReviewerApi } from '../services/api';
+import { SkeletonList } from '../components/common/Skeleton';
 
 interface ReviewerPagesProps {
   setCurrentTab: (tab: NavigationTab) => void;
@@ -377,7 +378,7 @@ export const AssignmentsHistoryPage: React.FC<ReviewerPagesProps> = ({ setCurren
 
       <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-card-soft">
         {isLoading ? (
-          <p>Loading history...</p>
+          <SkeletonList count={5} thumb={false} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -538,6 +539,7 @@ export const ReviewerAppealsPage: React.FC<ReviewerPagesProps> = ({ setCurrentTa
       <DataTable
         data={reviewers}
         columns={columns}
+        isLoading={isLoading && !reviewers.length}
         searchPlaceholder="Search applicants..."
         searchField={(r) => `${r.name} ${r.employeeId}`}
         title="Pending Appeals"

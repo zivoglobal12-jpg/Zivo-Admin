@@ -35,6 +35,7 @@ import { toast } from 'sonner';
 import { ConfirmationModal } from '../components/forms/FormComponents';
 import { storageService } from '../services/storageService';
 import { EmptyState } from '../components/common/EmptyState';
+import { SkeletonCardGrid } from '../components/common/Skeleton';
 
 interface ArtworkPagesProps {
   setCurrentTab: (tab: NavigationTab) => void;
@@ -45,10 +46,12 @@ interface ArtworkPagesProps {
 
 export const ArtworkGalleryPage: React.FC<ArtworkPagesProps> = ({ setCurrentTab, setSelectedArtwork }) => {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchArtworks = async (search = '', category = 'ALL', status = 'ALL') => {
+    setIsLoading(true);
     const { getAdminArtworksApi } = await import('../services/api');
-    const res = await getAdminArtworksApi(search, category, status);
+    const res = await getAdminArtworksApi(search, category, status).finally(() => setIsLoading(false));
     if (res && res.success) {
        const mapped = res.data.map((a: any) => ({
            id: a._id || a.id,
@@ -183,7 +186,9 @@ export const ArtworkGalleryPage: React.FC<ArtworkPagesProps> = ({ setCurrentTab,
       </div>
 
       {/* Gallery Grid */}
-      {filtered.length === 0 ? (
+      {isLoading && !artworks.length ? (
+        <SkeletonCardGrid count={8} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" />
+      ) : filtered.length === 0 ? (
         <EmptyState
           icon={Palette}
           title="No physical artworks cataloged yet"
@@ -289,10 +294,12 @@ export const ArtworkGalleryPage: React.FC<ArtworkPagesProps> = ({ setCurrentTab,
 
 export const ArtworkTablePage: React.FC<ArtworkPagesProps> = ({ setCurrentTab, setSelectedArtwork }) => {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchArtworks = async (search = '', category = 'ALL', status = 'ALL') => {
+    setIsLoading(true);
     const { getAdminArtworksApi } = await import('../services/api');
-    const res = await getAdminArtworksApi(search, category, status);
+    const res = await getAdminArtworksApi(search, category, status).finally(() => setIsLoading(false));
     if (res && res.success) {
        const mapped = res.data.map((a: any) => ({
            id: a._id || a.id,
@@ -430,6 +437,7 @@ export const ArtworkTablePage: React.FC<ArtworkPagesProps> = ({ setCurrentTab, s
       <DataTable
         data={artworks}
         columns={columns}
+        isLoading={isLoading && !artworks.length}
         searchPlaceholder="Search artwork titles, artists, categories..."
         searchField={(a) => `${a.title} ${a.artistName} ${a.category} ${a.id}`}
         onSearchChange={setSearchQuery}
