@@ -22,7 +22,7 @@ import { GlobalSearchModal } from './components/common/GlobalSearchModal';
 import { Toaster } from 'sonner';
 
 // Pages
-import { LoginPage, ForgotPasswordPage, BuyerLoginPage } from './pages/AuthPages';
+import { LoginPage, ForgotPasswordPage } from './pages/AuthPages';
 import { SubAdminsPage } from './pages/SubAdminsPage';
 import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, isEmployee, setWorkspace, type Workspace } from './services/workspace';
 import { EmployeesPage } from './pages/EmployeesPage';
@@ -152,9 +152,8 @@ export function App() {
   }, [adminUser]);
 
   const handleLogout = async () => {
-    // A buyer-workspace session returns to the Buyer login it came from.
-    // A buyer admin returns to the Buyer login; the main admin to the main login.
-    const backTo: NavigationTab = adminUser?.role === 'buyer_admin' ? 'buyer-login' : 'login';
+    // Everyone returns to the one sign-in page.
+    const backTo: NavigationTab = 'login';
     setWorkspace('main');
     try {
       await logoutAdminApi();
@@ -245,7 +244,7 @@ export function App() {
     // Route Protection & Auto-Redirect
     useEffect(() => {
       if (adminUser) {
-        if (currentTab === 'login' || currentTab === 'forgot-password') {
+        if (currentTab === 'login' || currentTab === 'forgot-password' || currentTab === 'buyer-login') {
           setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : isEmployee(adminUser) ? employeeHome(adminUser) : 'dashboard');
         } else if (currentTab === 'not-found') {
           // Stay on the 404 page.
@@ -260,7 +259,6 @@ export function App() {
           setWorkspaceVersion((v) => v + 1);
         } else if (
           workspace === 'buyer' &&
-          currentTab !== 'buyer-login' &&
           !BUYER_TABS.includes(currentTab) &&
           !(isOwner && currentTab === 'buyer-admins')
         ) {
@@ -268,7 +266,10 @@ export function App() {
           setCurrentTab('buyer-dashboard');
         }
       } else {
-        if (currentTab !== 'login' && currentTab !== 'forgot-password' && currentTab !== 'buyer-login' && currentTab !== 'not-found') {
+        if (currentTab === 'buyer-login') {
+          // The separate buyer sign-in page is gone; old links open the one login.
+          setCurrentTab('login');
+        } else if (currentTab !== 'login' && currentTab !== 'forgot-password' && currentTab !== 'not-found') {
           // Remember the link (with its id and query) to open it after sign-in.
           try {
             sessionStorage.setItem('sell_after_login', window.location.pathname + window.location.search);
@@ -279,17 +280,6 @@ export function App() {
         }
       }
     }, [adminUser, currentTab, workspace]);
-
-    // The Buyer login is full screen. Reached while signed in (the sidebar's
-    // Buyer button), signing in there replaces the current session.
-    if (currentTab === 'buyer-login') {
-      return (
-        <>
-          <Toaster position="top-right" richColors />
-          <BuyerLoginPage setCurrentTab={setCurrentTab} onLoginSuccess={(user) => setAdminUser(user)} />
-        </>
-      );
-    }
 
     // Full Screen Auth Pages (No Sidebar/Navbar)
     if (!adminUser) {
@@ -312,7 +302,7 @@ export function App() {
       );
     }
 
-    if (currentTab === 'login' || currentTab === 'forgot-password') {
+    if (currentTab === 'login' || currentTab === 'forgot-password' || currentTab === 'buyer-login') {
       return null; // Will be redirected by useEffect
     }
 

@@ -1,6 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavigationTab } from '../types';
-import { Sparkles, Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, Eye, EyeOff, Server, AlertCircle, Loader2, ShoppingBag } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Banknote,
+  CheckCircle2,
+  ClipboardCheck,
+  Eye,
+  EyeOff,
+  FileSearch,
+  History,
+  Loader2,
+  Lock,
+  Mail,
+  AlertCircle,
+  Rocket,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Users,
+  Warehouse,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { loginAdminApi, AdminUser } from '../services/api';
 import { setWorkspace } from '../services/workspace';
@@ -10,6 +30,31 @@ interface AuthPageProps {
   onLoginSuccess?: (user: AdminUser) => void;
 }
 
+const FEATURES = [
+  { icon: Users, title: 'Seller onboarding', text: 'Mobile OTP sign-up, Aadhaar KYC and verified bank details for every seller.' },
+  { icon: FileSearch, title: 'Five-step reviews', text: 'Authenticity, pricing, AI valuation and offer — every reviewer step is saved.' },
+  { icon: Warehouse, title: 'Warehouse detailing', text: 'Your own photo and video shoot. Buyers only ever see Kalivo’s listing.' },
+  { icon: Rocket, title: 'One-click publishing', text: 'Buy, price in rupees and go live in dollars at the real market rate.' },
+  { icon: Banknote, title: 'Seller wallets', text: 'Locked credits, unlock appeals, withdrawals and direct bank payouts.' },
+  { icon: History, title: 'Complete audit trail', text: 'Who did what and when — every price, payout and decision is recorded.' },
+];
+
+const FLOW = ['Submitted', 'Reviewed', 'Purchased', 'Detailed', 'Live', 'Sold'];
+
+/** Keeps the sign-in screen fixed to the viewport: nothing behind it scrolls. */
+function useNoPageScroll() {
+  useEffect(() => {
+    const html = document.documentElement.style.overflow;
+    const body = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = html;
+      document.body.style.overflow = body;
+    };
+  }, []);
+}
+
 export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,25 +62,24 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState<string>('');
-  const [passwordError, setPasswordError] = useState<string>('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  useNoPageScroll();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setEmailError('');
     setPasswordError('');
-    
-    let hasError = false;
 
+    let hasError = false;
     if (!email) {
       setEmailError('Email address is required');
       hasError = true;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEmailError('Please enter a valid email format');
+      setEmailError('Please enter a valid email address');
       hasError = true;
     }
-
     if (!password) {
       setPasswordError('Password is required');
       hasError = true;
@@ -43,202 +87,277 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
       setPasswordError('Password must be at least 6 characters long');
       hasError = true;
     }
-
     if (hasError) return;
 
     setLoading(true);
-
     try {
-      const response = await loginAdminApi(email, password);
+      // One sign-in for everyone. Buyer admins are refused on the main portal,
+      // so they are signed in again through the buyer portal automatically.
+      let response = (await loginAdminApi(email, password)) as Awaited<ReturnType<typeof loginAdminApi>> & { useBuyerLogin?: boolean };
+      let portal: 'main' | 'buyer' = 'main';
+      if (!response.success && response.useBuyerLogin) {
+        response = await loginAdminApi(email, password, 'buyer');
+        portal = 'buyer';
+      }
 
       if (response.success && response.admin) {
-        setWorkspace('main');
+        const isBuyerAdmin = portal === 'buyer' || response.admin.role === 'buyer_admin';
+        setWorkspace(isBuyerAdmin ? 'buyer' : 'main');
         toast.success(`Welcome back, ${response.admin.name}!`, {
-          description: `Authenticated as ${response.admin.role} (${response.admin.department || 'Operations'})`,
+          description: isBuyerAdmin ? 'Opening the buyer storefront console' : 'Opening the Kalivo admin console',
         });
-        // App decides where to go next (the link that was opened, or the dashboard).
+        // App decides where to go next (the link that was opened, or the home page).
         if (onLoginSuccess) onLoginSuccess(response.admin);
-        else setCurrentTab('dashboard');
+        else setCurrentTab(isBuyerAdmin ? 'buyer-dashboard' : 'dashboard');
       } else {
-        const errorText = response.message || 'Authentication failed. Please check credentials.';
+        const errorText = response.message || 'Authentication failed. Please check your credentials.';
         setErrorMessage(errorText);
-        toast.error('Login Failed', { description: errorText });
+        toast.error('Sign-in failed', { description: errorText });
       }
-    } catch (err: any) {
-      const fallbackMsg = 'Server connection error. Ensure Node backend is running on http://localhost:5000.';
+    } catch {
+      const fallbackMsg = 'Could not reach the server. Check your internet connection and try again.';
       setErrorMessage(fallbackMsg);
-      toast.error('Network Error', { description: fallbackMsg });
+      toast.error('Network error', { description: fallbackMsg });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-white dark:bg-zinc-950">
-      {/* Brand panel */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-50 via-white to-violet-50 dark:from-ink dark:via-ink dark:to-ink border-r border-ink-line p-12 text-neutral-900 dark:text-white">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-brand-400/25 dark:bg-brand-600/30 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[24rem] h-[24rem] rounded-full bg-violet-300/30 dark:bg-violet-600/20 blur-3xl pointer-events-none" />
+    <div className="fixed inset-0 overflow-hidden grid lg:grid-cols-[1.15fr_1fr] bg-white dark:bg-zinc-950">
+      {/* ───────────── Story panel ───────────── */}
+      <section className="relative hidden lg:flex flex-col overflow-hidden px-10 xl:px-14 py-8 [@media(min-height:820px)]:py-12 text-white bg-gradient-to-br from-brand-700 via-indigo-600 to-violet-700 dark:from-[#0F1133] dark:via-[#1A1650] dark:to-[#2A0F4A]">
+        {/* gradient mesh */}
+        <div className="absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-fuchsia-500/40 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-sky-400/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-40 left-1/4 w-[32rem] h-[32rem] rounded-full bg-amber-300/25 blur-3xl pointer-events-none" />
         <div
-          className="absolute inset-0 opacity-[0.07] pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(rgb(99 102 241) 1px, transparent 1px), linear-gradient(90deg, rgb(99 102 241) 1px, transparent 1px)', backgroundSize: '44px 44px' }}
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+            maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)',
+          }}
         />
 
-        <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-premium">K</div>
-          <div>
-            <p className="font-display font-bold text-lg leading-tight">Kalivo</p>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-ink-muted font-semibold">Admin console</p>
+        {/* brand */}
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center font-display font-extrabold text-xl shadow-lg">
+              K
+            </div>
+            <div>
+              <p className="font-display font-bold text-lg leading-tight">Kalivo</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/70 font-semibold">Admin console</p>
+            </div>
           </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 backdrop-blur px-3 py-1 text-[11px] font-semibold">
+            <Sparkles size={12} className="text-amber-200" /> Art marketplace operations
+          </span>
         </div>
 
-        <div className="relative space-y-6 max-w-md">
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tight">
-            Run the whole art marketplace from one place.
+        {/* headline */}
+        <div className="relative mt-auto mb-auto py-6 space-y-5 max-w-xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">From the artist’s studio to the collector’s wall</p>
+          <h2 className="font-display text-4xl xl:text-5xl font-extrabold leading-[1.08] tracking-tight">
+            Run the whole art marketplace{' '}
+            <span className="bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent">from one place.</span>
           </h2>
-          <p className="text-sm text-ink-text leading-relaxed">
-            Review seller artworks, buy and price them, publish to the store, and pay sellers — with every step recorded.
+          <p className="text-sm xl:text-[15px] text-white/80 leading-relaxed">
+            Kalivo brings sellers, reviewers, the warehouse, the buyer storefront and seller payouts into a single console. Review every artwork,
+            agree a fair price, buy it, shoot it professionally, publish it in dollars at the live rate, and pay the artist — with every step
+            recorded.
           </p>
-          <ul className="space-y-3">
-            {[
-              'Seller KYC, pickups and physical inspection',
-              'Warehouse detailing and one-click publishing',
-              'Seller wallets, unlock appeals and payouts',
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-3 text-sm text-neutral-700 dark:text-white/90">
-                <span className="w-6 h-6 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200 flex items-center justify-center shrink-0">
-                  <CheckCircle2 size={14} />
-                </span>
-                {t}
-              </li>
+
+          {/* workflow */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 [@media(max-height:700px)]:hidden">
+            {FLOW.map((step, i) => (
+              <React.Fragment key={step}>
+                <span className="rounded-full bg-white/15 border border-white/20 backdrop-blur px-3 py-1 text-[11px] font-semibold">{step}</span>
+                {i < FLOW.length - 1 ? <ArrowRight size={12} className="text-white/50" /> : null}
+              </React.Fragment>
             ))}
-          </ul>
+          </div>
+
+          {/* features */}
+          <div className="grid grid-cols-2 gap-3 pt-2 [@media(max-height:780px)]:hidden">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-3.5 flex gap-3">
+                <span className="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-white/30 to-white/5 border border-white/20 flex items-center justify-center">
+                  <Icon size={15} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold leading-tight">{title}</p>
+                  <p className="text-[11px] text-white/70 leading-snug mt-0.5">{text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <p className="relative text-xs text-ink-muted flex items-center gap-2">
-          <ShieldCheck size={14} /> Every admin action is recorded in the audit log.
-        </p>
-      </div>
+        {/* trust strip */}
+        <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-white/75 [@media(max-height:620px)]:hidden">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={13} /> Bank details encrypted at rest
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <BadgeCheck size={13} /> Role-based access for every employee
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ClipboardCheck size={13} /> Every admin action audited
+          </span>
+        </div>
+      </section>
 
-      {/* Form */}
-      <div className="flex items-center justify-center p-6 sm:p-10 bg-surface-light lg:bg-white dark:bg-zinc-950 lg:dark:bg-zinc-950">
-        <div className="w-full max-w-sm space-y-7 animate-in fade-in duration-300">
-          <div className="lg:hidden flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-premium">K</div>
-            <p className="font-display font-bold text-lg text-neutral-900 dark:text-white">Kalivo Admin</p>
+      {/* ───────────── Sign-in panel ───────────── */}
+      <section className="relative flex items-center justify-center overflow-hidden max-lg:overflow-y-auto px-5 sm:px-10 py-6">
+        {/* background glow, clipped so it never makes the panel scroll */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-br from-brand-300/50 to-fuchsia-300/40 dark:from-brand-600/25 dark:to-fuchsia-600/20 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-gradient-to-tr from-sky-200/60 to-violet-200/50 dark:from-sky-600/15 dark:to-violet-600/20 blur-3xl pointer-events-none" />
+        </div>
+
+        <div className="relative w-full max-w-[400px] animate-in fade-in duration-300">
+          {/* mobile brand */}
+          <div className="lg:hidden flex items-center gap-3 mb-5 [@media(max-height:700px)]:mb-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 via-violet-500 to-fuchsia-500 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-premium">
+              K
+            </div>
+            <div>
+              <p className="font-display font-bold text-lg leading-tight text-neutral-900 dark:text-white">Kalivo Admin</p>
+              <p className="text-[11px] text-neutral-500">Art marketplace operations console</p>
+            </div>
           </div>
 
-          <div>
-            <h1 className="font-display text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">Sign in</h1>
-            <p className="text-sm text-neutral-500 mt-1">Use your admin email and password.</p>
-          </div>
-
-          {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-in fade-in">
-              <AlertCircle size={16} className="text-rose-500 shrink-0 mt-0.5" />
-              <div className="leading-snug">{errorMessage}</div>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} noValidate className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">Email</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type="email"
-                  value={email}
-                  autoComplete="username"
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailError) setEmailError('');
-                  }}
-                  required
-                  placeholder="you@company.com"
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl bg-white dark:bg-zinc-900 border ${
-                    emailError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
-                  } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none shadow-sm`}
-                />
+          {/* gradient-bordered card */}
+          <div className="rounded-3xl p-[1.5px] bg-gradient-to-br from-brand-500 via-violet-500 to-fuchsia-500 shadow-[0_30px_80px_-30px_rgba(79,70,229,0.55)]">
+            <div className="rounded-[calc(1.5rem-1.5px)] bg-white dark:bg-zinc-900 p-6 sm:p-7 space-y-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] bg-gradient-to-r from-brand-600 to-fuchsia-600 dark:from-brand-300 dark:to-fuchsia-300 bg-clip-text text-transparent">
+                  Secure sign-in
+                </p>
+                <h1 className="font-display text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight mt-1">Welcome back</h1>
+                <p className="text-[13px] text-neutral-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                  Sign in with your Kalivo admin email. Main admins, employees and buyer admins all use this page — you’ll land on the pages your
+                  role allows.
+                </p>
               </div>
-              {emailError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{emailError}</p>}
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Password</label>
-                <button type="button" onClick={() => setCurrentTab('forgot-password')} className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200">
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  autoComplete="current-password"
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (passwordError) setPasswordError('');
-                  }}
-                  required
-                  placeholder="••••••••"
-                  className={`w-full pl-10 pr-10 py-3 rounded-xl bg-white dark:bg-zinc-900 border ${
-                    passwordError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
-                  } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none shadow-sm`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 transition-colors"
-                  title={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-              {passwordError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{passwordError}</p>}
-            </div>
-
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-600 dark:text-neutral-400 select-none">
-              <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="rounded border-neutral-300 accent-brand-600" />
-              Keep me signed in
-            </label>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl gold-gradient-bg text-white font-semibold text-sm shadow-premium flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" /> Signing in…
-                </>
-              ) : (
-                <>
-                  Sign in <ArrowRight size={16} />
-                </>
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
+                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                  <div className="leading-snug">{errorMessage}</div>
+                </div>
               )}
-            </button>
-          </form>
 
-          <div className="relative text-center">
-            <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-200 dark:bg-zinc-800" />
-            <span className="relative bg-surface-light lg:bg-white dark:bg-zinc-950 lg:dark:bg-zinc-950 px-3 text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">or</span>
+              <form onSubmit={handleLogin} noValidate className="space-y-3.5">
+                <div>
+                  <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block mb-1.5">Email</label>
+                  <div className="relative">
+                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <input
+                      type="email"
+                      value={email}
+                      autoComplete="username"
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (emailError) setEmailError('');
+                      }}
+                      placeholder="you@company.com"
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-zinc-950 border ${
+                        emailError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
+                      } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:bg-white dark:focus:bg-zinc-950`}
+                    />
+                  </div>
+                  {emailError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{emailError}</p>}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Password</label>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentTab('forgot-password')}
+                      className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      autoComplete="current-password"
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (passwordError) setPasswordError('');
+                      }}
+                      placeholder="••••••••"
+                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl bg-neutral-50 dark:bg-zinc-950 border ${
+                        passwordError ? 'border-rose-500' : 'border-neutral-200 dark:border-zinc-700 focus:border-brand-500'
+                      } text-sm text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:bg-white dark:focus:bg-zinc-950`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  {passwordError && <p className="text-rose-600 text-[11px] mt-1 font-medium">{passwordError}</p>}
+                </div>
+
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-600 dark:text-neutral-400 select-none">
+                  <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="rounded border-neutral-300 accent-brand-600" />
+                  Keep me signed in on this device
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 via-violet-600 to-fuchsia-600 hover:from-brand-700 hover:via-violet-700 hover:to-fuchsia-700 text-white font-semibold text-sm shadow-[0_12px_30px_-10px_rgba(124,58,237,0.7)] flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" /> Signing in…
+                    </>
+                  ) : (
+                    <>
+                      Sign in to Kalivo <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <ul className="grid grid-cols-1 gap-1.5 pt-1 border-t border-neutral-100 dark:border-zinc-800 [@media(max-height:640px)]:hidden max-lg:[@media(max-height:740px)]:hidden">
+                {[
+                  { icon: Store, text: 'Buyer admins go straight to the storefront console.' },
+                  { icon: Users, text: 'Employees see only the pages the main admin gave them.' },
+                  { icon: CheckCircle2, text: 'Forgot your password? Reset it with your email.' },
+                ].map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-2 text-[11.5px] text-neutral-500 dark:text-zinc-400 pt-1.5">
+                    <Icon size={13} className="text-brand-500 dark:text-brand-300 shrink-0" /> {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setCurrentTab('buyer-login')}
-            className="w-full py-3 rounded-xl border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-neutral-200 font-semibold text-sm flex items-center justify-center gap-2 hover:border-emerald-400 hover:text-emerald-700 transition-colors"
-          >
-            <ShoppingBag size={16} /> Buyer admin sign in
-          </button>
+          <p className="mt-4 text-center text-[11px] text-neutral-400 [@media(max-height:560px)]:hidden max-lg:[@media(max-height:740px)]:hidden">
+            © {new Date().getFullYear()} Kalivo · Protected sign-in · Your session is encrypted
+          </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
 
 export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) => {
+  useNoPageScroll();
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -249,7 +368,7 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) =
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-violet-50 dark:from-zinc-950 dark:via-zinc-950 dark:to-ink text-neutral-900 dark:text-white flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-brand-50 via-white to-violet-50 dark:from-zinc-950 dark:via-zinc-950 dark:to-ink text-neutral-900 dark:text-white flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white dark:bg-zinc-900/90 backdrop-blur-xl rounded-3xl p-8 border border-neutral-200 dark:border-brand-500/20 shadow-2xl space-y-6 relative z-10">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-400 mx-auto flex items-center justify-center font-bold border border-brand-500/20">
@@ -305,140 +424,6 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ setCurrentTab }) =
             </div>
           </form>
         )}
-      </div>
-    </div>
-  );
-};
-
-/**
- * @route /buyer-login
- * Sign-in for Buyer Admins: sub-admins who manage only the buyer storefront.
- * The main admin may also sign in here to open the buyer workspace.
- */
-export const BuyerLoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSuccess }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setErrorMessage('Enter the email address of your Buyer Admin account.');
-      return;
-    }
-    if (!password) {
-      setErrorMessage('Enter your password.');
-      return;
-    }
-    setLoading(true);
-    try {
-      const response = await loginAdminApi(email, password, 'buyer');
-      if (response.success && response.admin) {
-        setWorkspace('buyer');
-        toast.success(`Welcome, ${response.admin.name}`, { description: 'Buyer storefront workspace' });
-        onLoginSuccess?.(response.admin);
-        setCurrentTab('buyer-dashboard');
-      } else {
-        setErrorMessage(response.message || 'Sign-in failed. Check your email and password.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-ink dark:via-emerald-950 dark:to-ink flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-300/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-fuchsia-400/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-3xl p-8 shadow-2xl space-y-6 relative z-10 animate-in fade-in zoom-in duration-300">
-        <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-700 mx-auto flex items-center justify-center text-emerald-100 shadow-lg">
-            <ShoppingBag size={28} />
-          </div>
-          <div>
-            <h1 className="font-serif font-bold text-2xl text-emerald-800 dark:text-emerald-300">Buyer Admin</h1>
-            <p className="text-xs text-zinc-500 mt-1 font-medium tracking-wide">
-              Orders, returns, coupons and the Kalivo storefront
-            </p>
-          </div>
-        </div>
-
-        {errorMessage && (
-          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
-            <AlertCircle size={16} className="text-red-500 shrink-0 mt-0.5" />
-            <div className="leading-snug">{errorMessage}</div>
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} noValidate className="space-y-4">
-          <div>
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">Email</label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="username"
-                placeholder="buyer.team@kalivo.in"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">Password</label>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                placeholder="••••••••"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                title={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={16} className="animate-spin" /> Signing in…
-              </>
-            ) : (
-              <>
-                Sign in to Buyer Admin <ArrowRight size={16} />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="text-center pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
-          <button
-            type="button"
-            onClick={() => setCurrentTab('login')}
-            className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-          >
-            ← Main admin login
-          </button>
-          <p className="text-[10px] text-zinc-400">Buyer Admin accounts are created by the main admin.</p>
-        </div>
       </div>
     </div>
   );

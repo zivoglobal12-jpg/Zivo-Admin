@@ -371,14 +371,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Panel switch */}
-      {!isBuyerWorkspace && !isEmployee && (
+      {!isBuyerWorkspace && isOwner && onSwitchWorkspace && (
         <div className="px-3 pt-4 shrink-0">
           <button
             onClick={() => {
-              if (isOwner && onSwitchWorkspace) {
-                onSwitchWorkspace('buyer');
-                if (setMobileOpen) setMobileOpen(false);
-              } else handleNavClick('buyer-login');
+              onSwitchWorkspace('buyer');
+              if (setMobileOpen) setMobileOpen(false);
             }}
             title="Open the buyer panel"
             className={`w-full flex items-center gap-3 rounded-xl border border-ink-line bg-ink-soft hover:border-emerald-500/40 hover:bg-emerald-500/10 text-ink-strong transition-colors ${

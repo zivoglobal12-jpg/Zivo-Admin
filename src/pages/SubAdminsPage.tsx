@@ -26,7 +26,7 @@ type Dialog =
 
 /**
  * @route /buyer-admins (main admin only)
- * Sub-admin accounts that sign in on the Buyer Admin login page and see only
+ * Sub-admin accounts that sign in on the admin login page and see only
  * the buyer storefront screens.
  */
 export const SubAdminsPage: React.FC = () => {
@@ -75,7 +75,7 @@ export const SubAdminsPage: React.FC = () => {
     }
     toast.success(
       dialog.kind === 'create'
-        ? `${dialog.email.trim()} can now sign in on the Buyer Admin login`
+        ? `${dialog.email.trim()} can now sign in on the admin login page`
         : `Password reset for ${dialog.admin.email}`
     );
     setDialog(null);
@@ -138,7 +138,7 @@ export const SubAdminsPage: React.FC = () => {
           <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">Buyer Admins</h1>
           <p className="text-xs text-neutral-500 max-w-2xl">
             Team members who manage only the buyer storefront: orders, returns, coupons, banners, site pages and enquiries.
-            They sign in on the Buyer Admin login page and never see sellers, reviewers or acquisitions.
+            They sign in on the same admin login page, land in the buyer console, and never see sellers, reviewers or acquisitions.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -263,7 +263,7 @@ export const SubAdminsPage: React.FC = () => {
         loading={busy}
         variant="danger"
         title={`Remove ${deleteTarget?.email || ''}`}
-        message="They are signed out and can no longer use the Buyer Admin login. Switch the account off instead if they may come back."
+        message="They are signed out and can no longer sign in. Switch the account off instead if they may come back."
         confirmLabel="Remove account"
       />
     </div>
