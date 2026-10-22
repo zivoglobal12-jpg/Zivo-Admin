@@ -58,14 +58,14 @@ import { useRoute } from '../services/router';
 
 /* ───────────────────────────── shared bits ───────────────────────────── */
 
-const GOLD = '#C9A227';
-const PALETTE = ['#C9A227', '#0EA5E9', '#10B981', '#8B5CF6', '#F43F5E', '#F59E0B', '#14B8A6', '#6366F1'];
+const GOLD = '#4F46E5';
+const PALETTE = ['#4F46E5', '#0EA5E9', '#10B981', '#8B5CF6', '#F43F5E', '#F59E0B', '#14B8A6', '#6366F1'];
 const CARD = 'rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-card-soft';
 const BUTTON =
   'px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:border-gold-500 flex items-center gap-1.5 disabled:opacity-50';
 const INPUT =
   'px-3 py-2 rounded-xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:outline-none focus:border-gold-500';
-const TOOLTIP = { backgroundColor: '#18181B', borderRadius: 12, border: '1px solid #27272A', color: '#FFF', fontSize: 12 };
+const TOOLTIP = { backgroundColor: '#0F172A', borderRadius: 12, border: '1px solid #1E293B', color: '#FFF', fontSize: 12 };
 
 const inr = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`);
 const usd = (v: number | null | undefined) =>

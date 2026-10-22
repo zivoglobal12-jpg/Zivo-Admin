@@ -231,10 +231,10 @@ export const PickupDetailsPage: React.FC<LogisticsPagesProps> = ({ selectedPicku
           {/* Simulated Map SVG graphic */}
           <svg className="absolute inset-0 w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#C9A227" strokeWidth="0.5" />
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#4F46E5" strokeWidth="0.5" />
             </pattern>
             <rect width="100%" height="100%" fill="url(#grid)" />
-            <path d="M 100 150 Q 300 50 600 200 T 900 100" fill="none" stroke="#C9A227" strokeWidth="3" strokeDasharray="6,6" />
+            <path d="M 100 150 Q 300 50 600 200 T 900 100" fill="none" stroke="#4F46E5" strokeWidth="3" strokeDasharray="6,6" />
           </svg>
 
           <div className="relative z-10 flex justify-between items-start text-white">

@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { tab: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { tab: 'products', label: 'Products', icon: Package },
-        { tab: 'operations', label: 'Operations', icon: Activity, badge: '5 New' },
+        { tab: 'operations', label: 'Operations', icon: Activity },
       ],
     },
     // Everything about sellers: accounts, KYC, exhibitions, collecting their art, paying them.
@@ -263,68 +263,95 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (setMobileOpen) setMobileOpen(false);
   };
 
+  const avatarSrc = adminUser?.avatar || '';
+  const displayName = adminUser?.name || 'Admin';
+  const roleLabel = adminUser?.role === 'buyer_admin' ? 'Buyer admin' : adminUser?.role === 'employee' ? 'Employee' : 'Main admin';
+  const initials = displayName
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const avatar = (size = 'w-9 h-9', onClick?: () => void, title?: string) =>
+    avatarSrc ? (
+      <SafeImage
+        src={avatarSrc}
+        alt={displayName}
+        fallbackType="avatar"
+        className={`${size} rounded-full object-cover ring-2 ring-brand-500/40 shrink-0 ${onClick ? 'cursor-pointer' : ''}`}
+        onClick={onClick}
+        title={title}
+      />
+    ) : (
+      <div
+        onClick={onClick}
+        title={title}
+        className={`${size} rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-white text-xs font-bold flex items-center justify-center shrink-0 ${
+          onClick ? 'cursor-pointer' : ''
+        }`}
+      >
+        {initials}
+      </div>
+    );
+
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 h-screen transition-transform duration-300 flex flex-col bg-white dark:bg-zinc-950 border-r border-neutral-200 dark:border-zinc-800 ${
+      className={`fixed top-0 left-0 z-50 h-screen transition-all duration-300 flex flex-col bg-ink text-ink-text border-r border-ink-line ${
         collapsed ? 'w-20' : 'w-64'
-      } ${
-        mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}
+      } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-200 dark:border-zinc-800 shrink-0">
+      {/* Brand */}
+      <div className="h-16 flex items-center justify-between px-4 border-b border-ink-line shrink-0">
         <div
-          onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : isEmployee ? (navGroups[0]?.items[0]?.tab || 'profile') : 'dashboard')}
-          className="flex items-center gap-3 cursor-pointer select-none"
+          onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : isEmployee ? navGroups[0]?.items[0]?.tab || 'profile' : 'dashboard')}
+          className="flex items-center gap-3 cursor-pointer select-none min-w-0"
         >
           <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold font-serif text-xl shadow-premium ${
-              isBuyerWorkspace ? 'bg-[#4a1d3f] text-amber-200' : 'gold-gradient-bg text-white'
+            className={`w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-lg text-white shrink-0 shadow-premium ${
+              isBuyerWorkspace ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-brand-500 to-violet-600'
             }`}
           >
-            {isBuyerWorkspace ? <ShoppingBag size={18} /> : 'S'}
+            {isBuyerWorkspace ? <ShoppingBag size={18} /> : 'K'}
           </div>
           {!collapsed && (
-            <div>
-              <h1 className="font-serif font-bold text-xl tracking-tight text-neutral-900 dark:text-white flex items-center gap-1.5">
-                SELL{' '}
-                {isBuyerWorkspace ? (
-                  <span className="text-xs font-sans px-1.5 py-0.5 rounded bg-[#4a1d3f] text-amber-100 font-semibold">BUYER</span>
-                ) : (
-                  <span className="text-xs font-sans px-1.5 py-0.5 rounded bg-gold-500/10 text-gold-600 dark:text-gold-400 font-semibold border border-gold-500/20">ADMIN</span>
-                )}
+            <div className="min-w-0">
+              <h1 className="font-display font-bold text-[17px] leading-tight tracking-tight text-white flex items-center gap-2">
+                Kalivo
+                <span
+                  className={`text-[9px] font-sans font-bold tracking-wider px-1.5 py-0.5 rounded-md ${
+                    isBuyerWorkspace ? 'bg-emerald-500/15 text-emerald-300' : 'bg-brand-500/20 text-brand-200'
+                  }`}
+                >
+                  {isBuyerWorkspace ? 'STORE' : 'ADMIN'}
+                </span>
               </h1>
-              <p className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-widest font-medium">
-                {isBuyerWorkspace ? 'Storefront admin' : 'Art Acquisition'}
-              </p>
+              <p className="text-[10px] text-ink-muted uppercase tracking-[0.14em] font-semibold">{isBuyerWorkspace ? 'Storefront console' : 'Art acquisition'}</p>
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-1">
-          {/* Mobile Drawer Close Button */}
           {setMobileOpen && (
             <button
               onClick={() => setMobileOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-zinc-900 transition-colors"
-              title="Close Drawer"
+              className="lg:hidden p-1.5 rounded-lg text-ink-muted hover:text-white hover:bg-ink-soft transition-colors"
+              title="Close menu"
             >
               <X size={18} />
             </button>
           )}
-
-          {/* Desktop Collapse Toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:block p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-zinc-900 transition-colors"
-            title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            className="hidden lg:flex p-1.5 rounded-lg text-ink-muted hover:text-white hover:bg-ink-soft transition-colors"
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
       </div>
 
-      {/* Main admin: switch straight into the buyer panel (no second sign-in) */}
+      {/* Panel switch */}
       {!isBuyerWorkspace && !isEmployee && (
         <div className="px-3 pt-4 shrink-0">
           <button
@@ -335,22 +362,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
               } else handleNavClick('buyer-login');
             }}
             title="Open the buyer panel"
-            className={`w-full flex items-center gap-3 rounded-xl bg-[#4a1d3f] hover:bg-[#36142e] text-white shadow-premium transition-colors ${
+            className={`w-full flex items-center gap-3 rounded-xl border border-ink-line bg-ink-soft hover:border-emerald-500/40 hover:bg-emerald-500/10 text-white transition-colors ${
               collapsed ? 'justify-center p-2.5' : 'px-3 py-2.5'
             }`}
           >
-            <ShoppingBag size={18} className="text-amber-200" />
+            <span className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+              <ShoppingBag size={15} />
+            </span>
             {!collapsed && (
               <span className="flex-1 text-left">
-                <span className="block text-xs font-bold">Buyer</span>
-                <span className="block text-[10px] text-white/60">Open buyer panel</span>
+                <span className="block text-xs font-semibold">Buyer panel</span>
+                <span className="block text-[10px] text-ink-muted">Store, orders &amp; content</span>
               </span>
             )}
+            {!collapsed && <ChevronRight size={14} className="text-ink-muted" />}
           </button>
         </div>
       )}
 
-      {/* Main admin inside the buyer panel: back to the main admin */}
       {isBuyerWorkspace && isOwner && onSwitchWorkspace && (
         <div className="px-3 pt-4 shrink-0">
           <button
@@ -359,23 +388,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
               if (setMobileOpen) setMobileOpen(false);
             }}
             title="Back to the main admin"
-            className={`w-full flex items-center gap-3 rounded-xl gold-gradient-bg text-white shadow-premium transition-opacity hover:opacity-90 ${
+            className={`w-full flex items-center gap-3 rounded-xl border border-ink-line bg-ink-soft hover:border-brand-500/50 hover:bg-brand-500/10 text-white transition-colors ${
               collapsed ? 'justify-center p-2.5' : 'px-3 py-2.5'
             }`}
           >
-            <LayoutDashboard size={18} />
+            <span className="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-200 flex items-center justify-center shrink-0">
+              <LayoutDashboard size={15} />
+            </span>
             {!collapsed && (
               <span className="flex-1 text-left">
-                <span className="block text-xs font-bold">Main admin</span>
-                <span className="block text-[10px] text-white/70">Back to the full panel</span>
+                <span className="block text-xs font-semibold">Main admin</span>
+                <span className="block text-[10px] text-ink-muted">Back to the full panel</span>
               </span>
             )}
           </button>
         </div>
       )}
 
-      {/* Navigation List */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      {/* Navigation */}
+      <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {navGroups.map((group, gIdx) => {
           const isOpen = collapsed || (openGroups[group.label] ?? !group.dropdown);
           const GroupIcon = group.icon;
@@ -387,119 +418,92 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   onClick={() => toggleSection(group.label)}
                   aria-expanded={isOpen}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-colors ${
-                    hasActive || isOpen
-                      ? 'border-gold-500/50 bg-gold-500/5 text-neutral-900 dark:text-white'
-                      : 'border-neutral-200 dark:border-zinc-800 text-neutral-700 dark:text-neutral-300 hover:border-gold-500/50'
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                    hasActive ? 'text-white bg-ink-soft' : 'text-ink-text hover:text-white hover:bg-ink-soft'
                   }`}
                 >
-                  {GroupIcon ? <GroupIcon size={16} className="shrink-0 text-gold-600" /> : null}
-                  <span className="flex-1 text-left truncate">{group.label}</span>
-                  <span className="text-[10px] font-semibold text-neutral-400">{group.items.length}</span>
-                  <ChevronDown size={14} className={`shrink-0 transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
+                  {GroupIcon ? <GroupIcon size={16} className={`shrink-0 ${hasActive ? 'text-brand-300' : 'text-ink-muted'}`} /> : null}
+                  <span className="flex-1 text-left truncate">{group.label === 'SellerReviewerConnect' ? 'Seller ↔ Reviewer' : group.label}</span>
+                  <span className="text-[10px] font-semibold text-ink-muted tabular-nums">{group.items.length}</span>
+                  <ChevronDown size={14} className={`shrink-0 text-ink-muted transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
                 </button>
-              ) : !collapsed && (
-                <button
-                  onClick={() => toggleSection(group.label)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold text-neutral-400 dark:text-zinc-500 uppercase tracking-wider hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
-                >
-                  <span>{group.label}</span>
-                  <ChevronDown
-                    size={14}
-                    className={`shrink-0 transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`}
-                  />
-                </button>
+              ) : (
+                !collapsed && (
+                  <button
+                    onClick={() => toggleSection(group.label)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between px-3 pt-1 pb-1.5 text-[10px] font-bold text-ink-muted uppercase tracking-[0.14em] hover:text-ink-text transition-colors"
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown size={12} className={`shrink-0 transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
+                  </button>
+                )
               )}
               {isOpen && (
-              <div className={group.dropdown && !collapsed ? 'ml-3 pl-2 border-l border-neutral-200 dark:border-zinc-800 space-y-1' : 'space-y-1'}>
-              {group.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentTab === item.tab;
-
-              return (
-                <button
-                  key={item.tab}
-                  onClick={() => handleNavClick(item.tab)}
-                  title={collapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-xs transition-all ${
-                    isActive
-                      ? 'bg-gold-500 text-white shadow-premium font-semibold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100/80 dark:hover:bg-zinc-900/80'
-                  }`}
-                >
-                  <Icon size={18} className={isActive ? 'text-white' : 'text-neutral-500 dark:text-zinc-400'} />
-                  {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
-                  {!collapsed && item.badge && (
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-neutral-200 dark:bg-zinc-800 text-neutral-700 dark:text-neutral-300'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-              </div>
+                <div className={group.dropdown && !collapsed ? 'ml-[18px] pl-2.5 border-l border-ink-line space-y-0.5' : 'space-y-0.5'}>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = currentTab === item.tab;
+                    return (
+                      <button
+                        key={item.tab}
+                        onClick={() => handleNavClick(item.tab)}
+                        title={collapsed ? item.label : undefined}
+                        className={`relative w-full flex items-center gap-3 rounded-lg text-[13px] transition-colors ${collapsed ? 'justify-center p-2.5' : 'px-3 py-2'} ${
+                          isActive ? 'bg-brand-500/15 text-white font-semibold' : 'text-ink-text hover:text-white hover:bg-ink-soft font-medium'
+                        }`}
+                      >
+                        {isActive && !collapsed && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-brand-400" />}
+                        <Icon size={17} className={isActive ? 'text-brand-300' : 'text-ink-muted'} />
+                        {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
+                        {!collapsed && item.badge !== undefined && item.badge !== null && item.badge !== '' && (
+                          <span
+                            className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
+                              isActive ? 'bg-brand-500 text-white' : 'bg-ink-line text-ink-text'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
           );
         })}
-      </div>
+      </nav>
 
-      {/* Footer User Info & Logout Button */}
+      {/* Account */}
       {!collapsed ? (
-        <div className="p-3 border-t border-neutral-200 dark:border-zinc-800 bg-neutral-50/50 dark:bg-zinc-900/50 flex items-center justify-between gap-2 shrink-0">
-          <div 
-            onClick={() => setCurrentTab('profile')}
-            className="flex items-center gap-2.5 flex-1 min-w-0 p-1.5 rounded-xl hover:bg-neutral-200/50 dark:hover:bg-zinc-800/50 cursor-pointer transition-colors"
-            title="View Admin Profile"
-          >
-            <SafeImage
-              src={adminUser?.avatar || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"}
-              alt={adminUser?.name || "Rahul Kapoor"}
-              fallbackType="avatar"
-              className="w-8 h-8 rounded-full border border-gold-500 object-cover shrink-0"
-            />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
-                {adminUser?.name || "Rahul Kapoor"}
-              </p>
-              <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-                {adminUser?.role || "Super Administrator"}
-              </p>
-            </div>
-          </div>
-          {onLogout && (
+        <div className="p-3 border-t border-ink-line shrink-0">
+          <div className="flex items-center gap-2">
             <button
-              onClick={onLogout}
-              className="p-2 rounded-xl text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 dark:hover:border-red-800/50 transition-all shrink-0 flex items-center gap-1 text-xs font-medium"
-              title="Log Out"
+              onClick={() => handleNavClick('profile')}
+              className={`flex items-center gap-2.5 flex-1 min-w-0 p-2 rounded-xl transition-colors text-left ${
+                currentTab === 'profile' ? 'bg-brand-500/15' : 'hover:bg-ink-soft'
+              }`}
+              title="My profile"
             >
-              <LogOut size={16} />
+              {avatar()}
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+                <p className="text-[10px] text-ink-muted truncate">{roleLabel}</p>
+              </div>
             </button>
-          )}
+            {onLogout && (
+              <button onClick={onLogout} className="p-2 rounded-lg text-ink-muted hover:text-rose-300 hover:bg-rose-500/10 transition-colors shrink-0" title="Sign out">
+                <LogOut size={16} />
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="p-3 border-t border-neutral-200 dark:border-zinc-800 flex flex-col items-center gap-2 shrink-0">
-          <SafeImage
-            src={adminUser?.avatar || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"}
-            alt={adminUser?.name || "Rahul Kapoor"}
-            fallbackType="avatar"
-            className="w-8 h-8 rounded-full border border-gold-500 object-cover cursor-pointer"
-            onClick={() => setCurrentTab('profile')}
-            title={`${adminUser?.name || "Rahul Kapoor"} (Admin)`}
-          />
+        <div className="p-3 border-t border-ink-line flex flex-col items-center gap-2 shrink-0">
+          {avatar('w-9 h-9', () => handleNavClick('profile'), `${displayName} · My profile`)}
           {onLogout && (
-            <button
-              onClick={onLogout}
-              className="p-1.5 rounded-lg text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-              title="Log Out"
-            >
+            <button onClick={onLogout} className="p-1.5 rounded-lg text-ink-muted hover:text-rose-300 hover:bg-rose-500/10 transition-colors" title="Sign out">
               <LogOut size={16} />
             </button>
           )}

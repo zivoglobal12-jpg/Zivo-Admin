@@ -483,8 +483,8 @@ export const AnalyticsDashboardPage: React.FC<ReportsAnalyticsPagesProps> = ({ s
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                 <XAxis dataKey="month" stroke="#888" fontSize={11} />
                 <YAxis stroke="#888" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#18181B', borderRadius: '12px', border: '1px solid #27272A', color: '#FFF' }} />
-                <Area type="monotone" dataKey="sellers" stroke="#C9A227" fill="#C9A227" fillOpacity={0.2} strokeWidth={2.5} />
+                <Tooltip contentStyle={{ backgroundColor: '#0F172A', borderRadius: '12px', border: '1px solid #1E293B', color: '#FFF' }} />
+                <Area type="monotone" dataKey="sellers" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.2} strokeWidth={2.5} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -498,7 +498,7 @@ export const AnalyticsDashboardPage: React.FC<ReportsAnalyticsPagesProps> = ({ s
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                 <XAxis dataKey="month" stroke="#888" fontSize={11} />
                 <YAxis stroke="#888" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#18181B', borderRadius: '12px', border: '1px solid #27272A', color: '#FFF' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#0F172A', borderRadius: '12px', border: '1px solid #1E293B', color: '#FFF' }} />
                 <Bar dataKey="artworks" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

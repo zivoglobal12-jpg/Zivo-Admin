@@ -239,8 +239,8 @@ export const BuyerDashboardPage: React.FC<{ setCurrentTab: (tab: NavigationTab) 
                     <AreaChart data={data.series} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="buyerRevenue" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#C9A227" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#C9A227" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#88888822" vertical={false} />
@@ -251,7 +251,7 @@ export const BuyerDashboardPage: React.FC<{ setCurrentTab: (tab: NavigationTab) 
                         formatter={(value, name) => (name === 'Revenue' ? formatUsd(Number(value)) : String(value))}
                         labelFormatter={(label) => new Date(String(label)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
                       />
-                      <Area yAxisId="usd" type="monotone" dataKey="revenueUsd" name="Revenue" stroke="#C9A227" strokeWidth={2.5} fill="url(#buyerRevenue)" />
+                      <Area yAxisId="usd" type="monotone" dataKey="revenueUsd" name="Revenue" stroke="#4F46E5" strokeWidth={2.5} fill="url(#buyerRevenue)" />
                       <Area yAxisId="orders" type="monotone" dataKey="orders" name="Orders" stroke="#64748b" strokeWidth={1.5} fill="transparent" />
                     </AreaChart>
                   </ResponsiveContainer>

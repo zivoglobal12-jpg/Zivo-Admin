@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,14 +6,40 @@
 
 @layer base {
   body {
-    @apply bg-surface-light text-neutral-900 dark:bg-surface-darkBg dark:text-neutral-100 font-sans antialiased selection:bg-gold-500 selection:text-white transition-colors duration-200;
+    @apply bg-surface-light text-neutral-900 dark:bg-surface-darkBg dark:text-neutral-100 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    letter-spacing: -0.015em;
+  }
+
+  /* Calm, consistent focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply transition-colors;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
   }
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -21,7 +47,9 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-neutral-300 dark:bg-neutral-800 rounded-full hover:bg-gold-500 transition-colors;
+  @apply bg-neutral-300 dark:bg-zinc-700 rounded-full hover:bg-brand-400 transition-colors;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 /* Glassmorphism Utilities */
@@ -29,13 +57,19 @@
   @apply bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-neutral-200/80 dark:border-zinc-800/80;
 }
 
+/* Primary action fill (kept under its old name, used across the panel). */
 .gold-gradient-bg {
-  background: linear-gradient(135deg, #C9A227 0%, #E5C358 50%, #A48218 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%);
+}
+
+.gold-gradient-bg:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 55%, #3730a3 100%);
 }
 
 .gold-text-gradient {
-  background: linear-gradient(135deg, #C9A227 0%, #E5C358 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -66,4 +100,9 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Sidebar scroll area: thin, dark thumb. */
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: #1e2740;
 }

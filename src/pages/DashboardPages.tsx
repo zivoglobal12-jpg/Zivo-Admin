@@ -74,9 +74,9 @@ const SELLER_GROWTH = [
 ];
 
 const CATEGORY_DATA = [
-  { name: 'Miniature Painting', value: 35, color: '#C9A227' },
-  { name: 'Tanjore Art', value: 25, color: '#E5C358' },
-  { name: 'Pichwai', value: 20, color: '#A48218' },
+  { name: 'Miniature Painting', value: 35, color: '#4F46E5' },
+  { name: 'Tanjore Art', value: 25, color: '#818CF8' },
+  { name: 'Pichwai', value: 20, color: '#4338CA' },
   { name: 'Sculptures', value: 12, color: '#7E6011' },
   { name: 'Madhubani', value: 8, color: '#604812' },
 ];
@@ -343,8 +343,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setCurrentTab, onS
               <AreaChart data={SUBMISSION_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorSub" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C9A227" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#C9A227" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorPur" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.4}/>
@@ -354,8 +354,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setCurrentTab, onS
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                 <XAxis dataKey="month" stroke="#888" fontSize={11} />
                 <YAxis stroke="#888" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: '#18181B', borderRadius: '12px', border: '1px solid #27272A', color: '#FFF' }} />
-                <Area type="monotone" dataKey="submissions" name="Submissions" stroke="#C9A227" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSub)" />
+                <Tooltip contentStyle={{ backgroundColor: '#0F172A', borderRadius: '12px', border: '1px solid #1E293B', color: '#FFF' }} />
+                <Area type="monotone" dataKey="submissions" name="Submissions" stroke="#4F46E5" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSub)" />
                 <Area type="monotone" dataKey="purchases" name="Acquired" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPur)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -380,9 +380,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setCurrentTab, onS
                 <YAxis stroke="#888" fontSize={11} tickFormatter={(v) => `₹${v / 100000}L`} />
                 <Tooltip 
                   formatter={(val: any) => [`₹${Number(val || 0).toLocaleString('en-IN')}`, 'Purchase Value']}
-                  contentStyle={{ backgroundColor: '#18181B', borderRadius: '12px', border: '1px solid #27272A', color: '#FFF' }}
+                  contentStyle={{ backgroundColor: '#0F172A', borderRadius: '12px', border: '1px solid #1E293B', color: '#FFF' }}
                 />
-                <Bar dataKey="value" fill="#C9A227" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="value" fill="#4F46E5" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

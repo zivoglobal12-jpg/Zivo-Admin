@@ -30,6 +30,40 @@ interface NavbarProps {
   setMobileOpen?: (open: boolean) => void;
 }
 
+/** Header title for each page: "Buyer Orders", "Audit Logs" … */
+const TITLE_OVERRIDES: Partial<Record<NavigationTab, string>> = {
+  "negotiation-center": "Negotiations",
+  offers: "Artwork Offers",
+  "audit-log": "Audit Logs",
+  "payments-dashboard": "Payments",
+  "seller-exhibitions": "Exhibitions",
+  profile: "My Profile",
+  settings: "My Profile",
+  "security-biometrics": "My Profile",
+  "not-found": "Page not found",
+  "store-settings": "Store Settings",
+  "site-pages": "Site Pages & FAQ",
+  "site-articles": "Journal",
+  "buyer-offers": "Home Banners",
+  "buyer-offer-queue": "Offer Queue",
+  "buyer-returns": "Returns & Cancels",
+  "buyer-holds": "Holds & Sold",
+  "buyer-payments": "Payment Ledger",
+  "reviews-dashboard": "Reviews",
+  "seller-verification": "Seller Verification",
+};
+function pageTitle(tab: NavigationTab) {
+  return TITLE_OVERRIDES[tab] || tab.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+const PAGE_GROUP: Partial<Record<NavigationTab, string>> = {
+  sellers: "Seller", "seller-details": "Seller", "seller-verification": "Seller", "seller-exhibitions": "Seller", "delivery-management": "Seller", "product-verification": "Seller", "withdrawal-requests": "Seller",
+  reviewers: "Reviewer", "reviewer-details": "Reviewer", "reviewer-appeals": "Reviewer",
+  "artwork-gallery": "Seller ↔ Reviewer", "artwork-table": "Seller ↔ Reviewer", "reviews-dashboard": "Seller ↔ Reviewer", offers: "Seller ↔ Reviewer", "negotiation-center": "Seller ↔ Reviewer",
+  "buyer-dashboard": "Buyer", buyers: "Buyer", "buyer-orders": "Buyer", "buyer-order-details": "Buyer", "buyer-returns": "Buyer", "buyer-payments": "Buyer", "buyer-holds": "Buyer", "buyer-offer-queue": "Buyer", "buyer-enquiries": "Buyer",
+  "storefront-content": "Storefront", "buyer-offers": "Storefront", "buyer-coupons": "Storefront", "site-pages": "Storefront", "site-articles": "Storefront", "buyer-newsletter": "Storefront", "store-settings": "Storefront",
+  analytics: "Insights", reports: "Insights", "audit-log": "System", profile: "Account",
+};
+
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   setCurrentTab,
@@ -46,9 +80,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-neutral-200 dark:border-zinc-800 px-3 sm:px-4 md:px-6 flex items-center justify-between transition-colors gap-2">
+      <header className="sticky top-0 z-30 h-16 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-b border-neutral-200/80 dark:border-zinc-800 px-3 sm:px-4 md:px-6 flex items-center justify-between transition-colors gap-3">
         {/* Left Side: Mobile Menu Button & Global Search */}
-        <div className="flex items-center gap-2 sm:gap-4 flex-1 max-w-xl min-w-0">
+        <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
           {setMobileOpen && (
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -59,14 +93,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          <div className="hidden md:block min-w-0 shrink-0 pr-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{PAGE_GROUP[currentTab] || "Kalivo admin"}</p>
+            <h2 className="font-display text-[15px] font-bold text-neutral-900 dark:text-white truncate leading-tight">{pageTitle(currentTab)}</h2>
+          </div>
+
           <button
             onClick={openSearch}
-            className="w-full flex items-center justify-between px-3 sm:px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200/80 dark:border-zinc-800 text-neutral-500 dark:text-zinc-400 text-xs hover:border-gold-500/50 transition-all group min-w-0"
+            className="w-full max-w-md md:ml-auto flex items-center justify-between px-3 sm:px-3.5 py-2 rounded-xl bg-neutral-100/80 dark:bg-zinc-900 border border-transparent dark:border-zinc-800 text-neutral-500 dark:text-zinc-400 text-xs hover:bg-white hover:border-neutral-200 dark:hover:border-zinc-700 hover:shadow-card-soft transition-all group min-w-0"
           >
             <div className="flex items-center gap-2 min-w-0">
               <Search size={16} className="text-neutral-400 group-hover:text-gold-500 transition-colors shrink-0" />
               <span className="truncate">
-                <span className="hidden sm:inline">Search Sellers, Artworks, Offers, SKUs...</span>
+                <span className="hidden sm:inline">Search sellers, artworks, orders…</span>
                 <span className="sm:hidden">Search...</span>
               </span>
             </div>
@@ -106,22 +145,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-zinc-900 transition-colors"
             >
               <SafeImage
-                src={adminUser?.avatar || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"}
+                src={adminUser?.avatar || ""}
                 alt="Admin Avatar"
                 fallbackType="avatar"
                 className="w-8 h-8 rounded-full border-2 border-gold-500 object-cover"
               />
               <div className="hidden md:block text-left">
-                <p className="text-xs font-semibold text-neutral-900 dark:text-white">{adminUser?.name || 'Rahul Kapoor'}</p>
-                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{adminUser?.role || 'Super Admin'}</p>
+                <p className="text-xs font-semibold text-neutral-900 dark:text-white">{adminUser?.name || 'Admin'}</p>
+                <p className="text-[10px] text-neutral-500 dark:text-neutral-400">{adminUser?.role === 'buyer_admin' ? 'Buyer admin' : adminUser?.role === 'employee' ? 'Employee' : 'Main admin'}</p>
               </div>
             </button>
 
             {profileOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-zinc-800 p-2 z-50">
                 <div className="p-3 border-b border-neutral-100 dark:border-zinc-800">
-                  <p className="text-xs font-semibold text-neutral-900 dark:text-white">{adminUser?.name || 'Rahul Kapoor'}</p>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{adminUser?.email || 'rahul.kapoor@sellart.in'}</p>
+                  <p className="text-xs font-semibold text-neutral-900 dark:text-white">{adminUser?.name || 'Admin'}</p>
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{adminUser?.email || ''}</p>
                 </div>
 
                 <div className="py-1 space-y-0.5">

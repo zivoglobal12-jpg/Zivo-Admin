@@ -41,7 +41,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     }
 
     return (
-      <div className={`bg-gradient-to-br from-amber-100 via-stone-200 to-amber-200 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800 text-amber-800 dark:text-amber-400 flex flex-col items-center justify-center p-4 text-center ${className}`}>
+      <div className={`bg-gradient-to-br from-neutral-100 via-neutral-200 to-brand-100 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800 text-neutral-500 dark:text-zinc-400 flex flex-col items-center justify-center p-4 text-center ${className}`}>
         <ImageIcon size={24} className="opacity-60 mb-1" />
         <span className="text-[10px] font-medium opacity-70 line-clamp-1">{alt || 'Masterwork Image'}</span>
       </div>

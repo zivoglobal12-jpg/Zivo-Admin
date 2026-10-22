@@ -112,7 +112,7 @@ export const SubAdminsPage: React.FC = () => {
       header: 'Buyer admin',
       accessor: (a) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#4a1d3f] text-amber-200 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-emerald-700 text-emerald-100 flex items-center justify-center">
             <ShoppingBag size={16} />
           </div>
           <div>
