@@ -20,6 +20,7 @@ import { SafeImage } from '../components/common/SafeImage';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { TextInput, Textarea } from '../components/forms/FormComponents';
 import { ErrorNotice, KeyValue, Panel, formatDateTime } from './BuyerCommercePages';
+import { useRoute } from '../services/router';
 import {
   AdminWithdrawal,
   AuditEntry,
@@ -203,9 +204,19 @@ function useServerList<T, S>(
   initialStatus: string,
   extra: Record<string, string> = {}
 ) {
-  const [status, setStatus] = useState(initialStatus);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
+  // URL: ?status=paid (status=all for every status), ?q=…, ?page=2
+  const route = useRoute();
+  const rawStatus = route.query.status;
+  const status = rawStatus === undefined ? initialStatus : rawStatus === 'all' ? '' : rawStatus;
+  const search = route.get('q');
+  const page = Math.max(Math.floor(route.getNumber('page', 1)), 1);
+  const setSearch = (v: string) => {
+    if (v !== search) route.setQuery({ q: v, page: null });
+  };
+  const setPage = (v: number | ((p: number) => number)) => {
+    const n = typeof v === 'function' ? v(page) : v;
+    route.setQuery({ page: n > 1 ? n : null });
+  };
   const [rows, setRows] = useState<T[]>([]);
   const [total, setTotal] = useState(0);
   const [summary, setSummary] = useState<S | null>(null);
@@ -235,11 +246,8 @@ function useServerList<T, S>(
   }, [status, search, page, reloadKey, extraKey]);
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
-  const changeStatus = (s: string) => {
-    setStatus(s);
-    setPage(1);
-  };
-  return { status, setStatus: changeStatus, setSearch, setPage, rows, total, summary, isLoading, error, reload };
+  const changeStatus = (s: string) => route.setQuery({ status: s === initialStatus ? null : s || 'all', page: null });
+  return { status, search, page, setStatus: changeStatus, setSearch, setPage, rows, total, summary, isLoading, error, reload };
 }
 
 /* ─────────────────────────────────────────────────────────────── Delivery ── */
@@ -410,6 +418,8 @@ export const DeliveryManagementPage: React.FC<{ openVerification?: () => void }>
             totalCount={list.total}
             pageSize={PAGE_SIZE}
             onSearchChange={list.setSearch}
+            initialSearch={list.search}
+            initialPage={list.page}
             onPageChange={list.setPage}
             searchPlaceholder="Search task, artwork, seller, city or pincode"
             onRowClick={(t) => setSelectedId(t.id)}
@@ -923,6 +933,8 @@ export const ProductVerificationPage: React.FC = () => {
             totalCount={list.total}
             pageSize={PAGE_SIZE}
             onSearchChange={list.setSearch}
+            initialSearch={list.search}
+            initialPage={list.page}
             onPageChange={list.setPage}
             searchPlaceholder="Search artwork, artist or seller"
             onRowClick={(r) => setSelectedId(r.id)}
@@ -1312,6 +1324,8 @@ export const WithdrawalRequestsPage: React.FC = () => {
             totalCount={list.total}
             pageSize={PAGE_SIZE}
             onSearchChange={list.setSearch}
+            initialSearch={list.search}
+            initialPage={list.page}
             onPageChange={list.setPage}
             searchPlaceholder="Search request number or seller"
             onRowClick={(r) => setSelectedId(r.id)}

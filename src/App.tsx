@@ -30,6 +30,8 @@ import { ProductsPage } from './pages/ProductsPage';
 import { PayoutAppealsPage } from './pages/PayoutAppealsPage';
 import { DashboardPage, OperationsDashboardPage, AnalyticsPage, AuditLogPage, CounterOffersPage, NegotiationsPage } from './pages/InsightsPages';
 import { AdminProfilePage, readIdleMinutes } from './pages/AdminProfilePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { routeUrl, tabFromLocation } from './services/router';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
 import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
 import { ArtworkGalleryPage, ArtworkTablePage, ArtworkDetailsPage, ArtworkReviewPage } from './pages/ArtworkPages';
@@ -75,8 +77,8 @@ import { getStoredUser, fetchAdminProfileApi, AdminUser, removeAuthToken, logout
 
 export function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>(() => {
-    const path = window.location.pathname.replace('/', '');
-    return (path as NavigationTab) || (getStoredUser() ? 'dashboard' : 'login');
+    // Unknown paths (e.g. /dashboardxyz) open the 404 page.
+    return tabFromLocation(getStoredUser() ? 'dashboard' : 'login');
   });
 
 
@@ -95,18 +97,19 @@ export function App() {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(getStoredUser());
 
   // Sync URL when currentTab changes
+  // A new page gets its own clean URL; /page/<id>?query set by the page itself is kept.
   useEffect(() => {
-    const newPath = `/${currentTab}`;
-    if (window.location.pathname !== newPath) {
-      window.history.pushState(null, '', newPath);
+    if (currentTab === 'not-found') return;
+    const first = window.location.pathname.split('/').filter(Boolean)[0] || '';
+    if (first !== currentTab) {
+      window.history.pushState(null, '', `/${currentTab}`);
     }
   }, [currentTab]);
 
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname.replace('/', '');
-      setCurrentTab((path as NavigationTab) || (adminUser ? 'dashboard' : 'login'));
+      setCurrentTab(tabFromLocation(adminUser ? 'dashboard' : 'login'));
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -185,13 +188,35 @@ export function App() {
     const [selectedBuyerId, setSelectedBuyerId] = useState<string | null>(null);
     const [selectedCommerceOrderId, setSelectedCommerceOrderId] = useState<string | null>(null);
 
+    // Detail pages carry the record id in the URL: /buyer-details/<id>, /buyer-order-details/<id>.
+    const urlParam = () => decodeURIComponent(window.location.pathname.split('/').filter(Boolean)[1] || '');
+    // After sign-in, go back to the link that was opened, or the dashboard.
+    const openAfterLogin = () => {
+      let target = '';
+      try {
+        target = sessionStorage.getItem('sell_after_login') || '';
+        sessionStorage.removeItem('sell_after_login');
+      } catch {
+        /* storage blocked */
+      }
+      if (target && target.startsWith('/') && !target.startsWith('//')) {
+        window.history.replaceState(null, '', target);
+        const tab = tabFromLocation('dashboard');
+        setCurrentTab(tab === 'login' || tab === 'forgot-password' ? 'dashboard' : tab);
+      } else {
+        setCurrentTab('dashboard');
+      }
+    };
+
     const openBuyer = (id: string) => {
       setSelectedBuyerId(id);
+      window.history.pushState(null, '', routeUrl('buyer-details', id));
       setCurrentTab('buyer-details');
     };
 
     const openCommerceOrder = (id: string) => {
       setSelectedCommerceOrderId(id);
+      window.history.pushState(null, '', routeUrl('buyer-order-details', id));
       setCurrentTab('buyer-order-details');
     };
 
@@ -222,6 +247,8 @@ export function App() {
       if (adminUser) {
         if (currentTab === 'login' || currentTab === 'forgot-password') {
           setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : isEmployee(adminUser) ? employeeHome(adminUser) : 'dashboard');
+        } else if (currentTab === 'not-found') {
+          // Stay on the 404 page.
         } else if (isEmployee(adminUser) && !employeeCanOpen(adminUser, currentTab)) {
           // Employees see only their assigned pages; the backend refuses the rest anyway.
           setCurrentTab(employeeHome(adminUser));
@@ -241,7 +268,13 @@ export function App() {
           setCurrentTab('buyer-dashboard');
         }
       } else {
-        if (currentTab !== 'login' && currentTab !== 'forgot-password' && currentTab !== 'buyer-login') {
+        if (currentTab !== 'login' && currentTab !== 'forgot-password' && currentTab !== 'buyer-login' && currentTab !== 'not-found') {
+          // Remember the link (with its id and query) to open it after sign-in.
+          try {
+            sessionStorage.setItem('sell_after_login', window.location.pathname + window.location.search);
+          } catch {
+            /* storage blocked */
+          }
           setCurrentTab('login');
         }
       }
@@ -260,6 +293,9 @@ export function App() {
 
     // Full Screen Auth Pages (No Sidebar/Navbar)
     if (!adminUser) {
+      if (currentTab === 'not-found') {
+        return <NotFoundPage fullScreen goHome={() => setCurrentTab('login')} homeLabel="Go to sign in" />;
+      }
       if (currentTab === 'forgot-password') {
         return (
           <>
@@ -271,7 +307,7 @@ export function App() {
       return (
         <>
           <Toaster position="top-right" richColors />
-          <LoginPage setCurrentTab={setCurrentTab} onLoginSuccess={(user) => { setAdminUser(user); setCurrentTab('dashboard'); }} />
+          <LoginPage setCurrentTab={setCurrentTab} onLoginSuccess={(user) => { setAdminUser(user); openAfterLogin(); }} />
         </>
       );
     }
@@ -282,6 +318,12 @@ export function App() {
 
     const renderContent = () => {
       switch (currentTab) {
+        case 'not-found':
+          return (
+            <NotFoundPage
+              goHome={() => setCurrentTab(workspace === 'buyer' ? 'buyer-dashboard' : isEmployee(adminUser) ? employeeHome(adminUser) : 'dashboard')}
+            />
+          );
         case 'dashboard':
           return <DashboardPage setCurrentTab={setCurrentTab} onSelectArtwork={(art) => { setSelectedArtwork(art); setCurrentTab('artwork-details'); }} />;
         case 'operations':
@@ -343,11 +385,11 @@ export function App() {
         case 'buyers':
           return <BuyersPage openBuyer={openBuyer} openOrder={openCommerceOrder} />;
         case 'buyer-details':
-          return <BuyerDetailsPage buyerId={selectedBuyerId} openOrder={openCommerceOrder} back={() => setCurrentTab('buyers')} />;
+          return <BuyerDetailsPage buyerId={urlParam() || selectedBuyerId} openOrder={openCommerceOrder} back={() => setCurrentTab('buyers')} />;
         case 'buyer-orders':
           return <BuyerOrdersPage openBuyer={openBuyer} openOrder={openCommerceOrder} />;
         case 'buyer-order-details':
-          return <BuyerOrderDetailsPage orderId={selectedCommerceOrderId} openBuyer={openBuyer} back={() => setCurrentTab('buyer-orders')} />;
+          return <BuyerOrderDetailsPage orderId={urlParam() || selectedCommerceOrderId} openBuyer={openBuyer} back={() => setCurrentTab('buyer-orders')} />;
         case 'buyer-payments':
           return <BuyerPaymentsPage openOrder={openCommerceOrder} />;
         case 'buyer-holds':

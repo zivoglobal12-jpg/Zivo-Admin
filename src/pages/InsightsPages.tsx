@@ -54,6 +54,7 @@ import {
   fetchNegotiationsApi,
   fetchOperationsApi,
 } from '../services/insightsApi';
+import { useRoute } from '../services/router';
 
 /* ───────────────────────────── shared bits ───────────────────────────── */
 
@@ -501,9 +502,13 @@ const Donut: React.FC<{ data: { name: string; value: number }[] }> = ({ data }) 
   );
 
 export const AnalyticsPage: React.FC<Nav> = () => {
-  const [months, setMonths] = useState(6);
+  // URL: /analytics?months=12&view=money
+  const route = useRoute();
+  const months = [3, 6, 12, 24].includes(route.getNumber('months', 6)) ? route.getNumber('months', 6) : 6;
+  const setMonths = (m: number) => route.setQuery({ months: m === 6 ? null : m });
   const { data: d, error, loading, load } = useLoad<AnalyticsData>(() => fetchAnalyticsApi(months), [months]);
-  const [metric, setMetric] = useState<'growth' | 'catalog' | 'money'>('growth');
+  const metric = (['growth', 'catalog', 'money'].includes(route.get('view')) ? route.get('view') : 'growth') as 'growth' | 'catalog' | 'money';
+  const setMetric = (m: 'growth' | 'catalog' | 'money') => route.setQuery({ view: m === 'growth' ? null : m });
 
   return (
     <div className="space-y-6">
@@ -737,13 +742,23 @@ export const AnalyticsPage: React.FC<Nav> = () => {
 /* ───────────────────────────── Audit logs ───────────────────────────── */
 
 export const AuditLogPage: React.FC<Nav> = () => {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [entityType, setEntityType] = useState('');
-  const [actorType, setActorType] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [page, setPage] = useState(1);
+  // URL: /audit-log?q=…&entity=Artwork&actor=admin&from=2026-10-01&to=…&page=2
+  const route = useRoute();
+  const query = route.get('q');
+  const [search, setSearch] = useState(query);
+  const entityType = route.get('entity');
+  const actorType = route.get('actor');
+  const from = route.get('from');
+  const to = route.get('to');
+  const page = Math.max(Math.floor(route.getNumber('page', 1)), 1);
+  const setEntityType = (v: string) => route.setQuery({ entity: v });
+  const setActorType = (v: string) => route.setQuery({ actor: v });
+  const setFrom = (v: string) => route.setQuery({ from: v });
+  const setTo = (v: string) => route.setQuery({ to: v });
+  const setPage = (v: number | ((p: number) => number)) => {
+    const n = typeof v === 'function' ? v(page) : v;
+    route.setQuery({ page: n > 1 ? n : null });
+  };
   const [rows, setRows] = useState<AuditEntry[]>([]);
   const [types, setTypes] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
@@ -754,10 +769,10 @@ export const AuditLogPage: React.FC<Nav> = () => {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
+      if (search.trim() !== query) route.setQuery({ q: search.trim(), page: null });
     }, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const load = useCallback(() => {
@@ -947,17 +962,23 @@ const Thread: React.FC<{ row: NegotiationRow }> = ({ row }) => (
 );
 
 export const CounterOffersPage: React.FC<Nav> = () => {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<CounterOfferRow['result'] | ''>('');
+  // URL: /offers?result=accepted&q=…
+  const route = useRoute();
+  const query = route.get('q');
+  const [search, setSearch] = useState(query);
+  const filter = (['open', 'accepted', 'rejected', 'countered'].includes(route.get('result')) ? route.get('result') : '') as CounterOfferRow['result'] | '';
+  const setFilter = (v: CounterOfferRow['result'] | '') => route.setQuery({ result: v });
   const [rows, setRows] = useState<CounterOfferRow[]>([]);
   const [summary, setSummary] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setQuery(search.trim()), 300);
+    const t = setTimeout(() => {
+      if (search.trim() !== query) route.setQuery({ q: search.trim() });
+    }, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const load = useCallback(() => {
@@ -1050,23 +1071,31 @@ export const CounterOffersPage: React.FC<Nav> = () => {
 };
 
 export const NegotiationsPage: React.FC<Nav> = () => {
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [outcome, setOutcome] = useState<NegotiationOutcome | ''>('');
-  const [page, setPage] = useState(1);
+  // URL: /negotiation-center/<artworkId>?outcome=agreed&q=…&page=2
+  const route = useRoute();
+  const query = route.get('q');
+  const [search, setSearch] = useState(query);
+  const outcome = (Object.keys(OUTCOME).includes(route.get('outcome')) ? route.get('outcome') : '') as NegotiationOutcome | '';
+  const setOutcome = (v: NegotiationOutcome | '') => route.setQuery({ outcome: v });
+  const page = Math.max(Math.floor(route.getNumber('page', 1)), 1);
+  const setPage = (v: number | ((p: number) => number)) => {
+    const n = typeof v === 'function' ? v(page) : v;
+    route.setQuery({ page: n > 1 ? n : null });
+  };
   const [rows, setRows] = useState<NegotiationRow[]>([]);
   const [summary, setSummary] = useState<Record<string, number>>({});
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const activeId = route.param || null;
+  const setActiveId = (id: string) => route.setParam(id, { keepQuery: true, replace: true });
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
+      if (search.trim() !== query) route.setQuery({ q: search.trim(), page: null });
     }, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const load = useCallback(() => {

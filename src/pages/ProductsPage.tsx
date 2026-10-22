@@ -18,6 +18,7 @@ import {
   unpublishProductApi,
 } from '../services/productsApi';
 import { fetchPayoutAppealSummaryApi, type PayoutAppealSummary } from '../services/payoutAppealsApi';
+import { useRoute } from '../services/router';
 
 /**
  * @route /products
@@ -106,24 +107,33 @@ const APPEAL_LABEL: Record<string, { label: string; tone: string }> = {
 
 export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ openPayoutAppeals }) => {
   const [appeals, setAppeals] = useState<PayoutAppealSummary | null>(null);
-  const [stage, setStage] = useState<ProductStage | ''>('');
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+  // URL: /products?stage=live&q=…&page=2, and /products/<id> for one product.
+  const route = useRoute();
+  const stageParam = route.get('stage');
+  const stage = (STAGES.some((s) => s.id === stageParam) ? stageParam : '') as ProductStage | '';
+  const setStage = (s: ProductStage | '') => route.setQuery({ stage: s, page: null });
+  const query = route.get('q');
+  const [search, setSearch] = useState(query);
+  const page = Math.max(Math.floor(route.getNumber('page', 1)), 1);
+  const setPage = (v: number | ((p: number) => number)) => {
+    const n = typeof v === 'function' ? v(page) : v;
+    route.setQuery({ page: n > 1 ? n : null });
+  };
   const [rows, setRows] = useState<ProductCard[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState<Partial<Record<ProductStage, number>>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const openId = route.param || null;
+  const setOpenId = (id: string | null) => route.setParam(id, { keepQuery: true });
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
+      if (search.trim() !== query) route.setQuery({ q: search.trim(), page: null });
     }, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   useEffect(() => {
@@ -192,7 +202,6 @@ export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ ope
             key={s.id || 'all'}
             onClick={() => {
               setStage(s.id);
-              setPage(1);
             }}
             className={`text-left p-3 rounded-2xl border transition-colors ${
               stage === s.id ? 'border-gold-500 bg-gold-500/5' : 'border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-gold-500'

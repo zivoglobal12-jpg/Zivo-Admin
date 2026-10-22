@@ -24,6 +24,7 @@ import {
   fetchArtworkOffersApi,
   rejectArtworkOfferApi,
 } from '../services/api';
+import { useUrlList } from '../services/router';
 
 const PAGE_SIZE = 20;
 
@@ -113,8 +114,8 @@ const DetailRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label,
 export const ArtworkOfferQueuePage: React.FC = () => {
   const [offers, setOffers] = useState<ArtworkOfferRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
+  // URL: /buyer-offer-queue?status=pending&page=2
+  const { page, setPage, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);

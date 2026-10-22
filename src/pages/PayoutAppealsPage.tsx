@@ -18,6 +18,7 @@ import {
   syncWithdrawalApi,
 } from '../services/payoutAppealsApi';
 import { actOnWithdrawalApi, revealWithdrawalBankApi } from '../services/opsApi';
+import { useRoute } from '../services/router';
 
 /**
  * @route /payout-appeals (opened from Products)
@@ -60,8 +61,13 @@ const WD_LABEL: Record<string, string> = {
 type Decision = { appeal: PayoutAppeal; kind: 'approve' | 'reject' | 'info' };
 
 export const PayoutAppealsPage: React.FC<{ back?: () => void; title?: string }> = ({ back, title = 'Payout Appeals' }) => {
-  const [tab, setTab] = useState<'appeals' | 'withdrawals'>('appeals');
-  const [filter, setFilter] = useState<AppealStatus | ''>('pending');
+  // URL: ?view=withdrawals, ?status=approved (status=all shows every appeal; default pending).
+  const route = useRoute();
+  const tab: 'appeals' | 'withdrawals' = route.get('view') === 'withdrawals' ? 'withdrawals' : 'appeals';
+  const setTab = (v: 'appeals' | 'withdrawals') => route.setQuery({ view: v === 'withdrawals' ? v : null });
+  const statusParam = route.get('status', 'pending');
+  const filter = (statusParam === 'all' ? '' : ['pending', 'approved', 'rejected', 'info_requested'].includes(statusParam) ? statusParam : 'pending') as AppealStatus | '';
+  const setFilter = (v: AppealStatus | '') => route.setQuery({ status: v === 'pending' ? null : v || 'all' });
   const [summary, setSummary] = useState<PayoutAppealSummary | null>(null);
   const [appeals, setAppeals] = useState<PayoutAppeal[]>([]);
   const [withdrawals, setWithdrawals] = useState<PayableWithdrawal[]>([]);

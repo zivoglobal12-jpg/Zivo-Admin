@@ -38,6 +38,7 @@ import {
   fetchPaymentsLedgerApi,
   fetchHeldArtworksApi,
 } from '../services/api';
+import { useUrlList } from '../services/router';
 
 const PAGE_SIZE = 20;
 
@@ -134,9 +135,8 @@ export const KeyValue: React.FC<{ label: string; value: React.ReactNode }> = ({ 
 export const BuyersPage: React.FC<CommerceNav> = ({ openBuyer }) => {
   const [buyers, setBuyers] = useState<BuyerRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  // URL: ?page=2&q=…&status=…
+  const { page, setPage, search, setSearch, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -602,9 +602,8 @@ export const BuyerDetailsPage: React.FC<Pick<CommerceNav, 'openOrder'> & { buyer
 export const BuyerOrdersPage: React.FC<CommerceNav> = ({ openBuyer, openOrder }) => {
   const [orders, setOrders] = useState<CommerceOrderRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  // URL: ?page=2&q=…&status=…
+  const { page, setPage, search, setSearch, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -1195,9 +1194,8 @@ export const BuyerOrderDetailsPage: React.FC<Pick<CommerceNav, 'openBuyer'> & { 
 export const BuyerPaymentsPage: React.FC<Pick<CommerceNav, 'openOrder'>> = ({ openOrder }) => {
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  // URL: ?page=2&q=…&status=…
+  const { page, setPage, search, setSearch, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -1362,9 +1360,8 @@ export const BuyerPaymentsPage: React.FC<Pick<CommerceNav, 'openOrder'>> = ({ op
 export const BuyerHoldsPage: React.FC<Pick<CommerceNav, 'openBuyer'>> = ({ openBuyer }) => {
   const [artworks, setArtworks] = useState<HeldArtworkRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  // URL: ?page=2&q=…&status=…
+  const { page, setPage, search, setSearch, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);

@@ -9,6 +9,7 @@ import { ConfirmationModal, TextInput, Textarea, Toggle } from '../components/fo
 import { CloudinaryImageField } from '../components/forms/CloudinaryImageField';
 import { ErrorNotice, Panel, formatDateTime } from './BuyerCommercePages';
 import { LiveProductsPanel } from '../components/products/LiveProductsPanel';
+import { useRoute } from '../services/router';
 import {
   AdminExhibition,
   AdminExhibitionEntry,
@@ -470,7 +471,10 @@ const ExhibitionsManager: React.FC = () => {
  * First tab: every product live on the buyer website. Second: seller exhibitions.
  */
 export const SellerExhibitionsPage: React.FC = () => {
-  const [tab, setTab] = useState<'live' | 'exhibitions'>('live');
+  // URL: /seller-exhibitions?tab=exhibitions
+  const route = useRoute();
+  const tab: 'live' | 'exhibitions' = route.get('tab') === 'exhibitions' ? 'exhibitions' : 'live';
+  const setTab = (v: 'live' | 'exhibitions') => route.setQuery({ tab: v === 'live' ? null : v });
   return (
     <div className="space-y-6">
       <div className="flex gap-2 border-b border-neutral-200 dark:border-zinc-800">

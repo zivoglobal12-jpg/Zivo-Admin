@@ -48,6 +48,7 @@ import {
   updateCommerceOrderStatusApi,
   updateCouponApi,
 } from '../services/api';
+import { useUrlList } from '../services/router';
 
 const PRIMARY_BUTTON =
   'px-4 py-2 rounded-xl gold-gradient-bg text-white font-bold text-xs shadow-premium flex items-center gap-1.5 disabled:opacity-50';
@@ -707,10 +708,12 @@ type OrderVM = CommerceOrderRow & { id: string };
  * returns waiting on a refund, and the refund and cancellation history.
  */
 export const ReturnsPage: React.FC<{ openOrder: (id: string) => void }> = ({ openOrder }) => {
-  const [view, setView] = useState<ReturnsView>('requests');
+  // URL: /buyer-returns?view=refunded&page=2
+  const { route, page, setPage } = useUrlList();
+  const view = (RETURN_VIEWS.some((v) => v.key === route.get('view')) ? route.get('view') : 'requests') as ReturnsView;
+  const setView = (v: ReturnsView) => route.setQuery({ view: v === 'requests' ? null : v, page: null });
   const [orders, setOrders] = useState<OrderVM[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -1266,7 +1269,8 @@ export const StoreSettingsPage: React.FC = () => {
 export const NewsletterPage: React.FC = () => {
   const [rows, setRows] = useState<NewsletterSubscriberRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  // URL: /buyer-newsletter?page=2
+  const { page, setPage } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);

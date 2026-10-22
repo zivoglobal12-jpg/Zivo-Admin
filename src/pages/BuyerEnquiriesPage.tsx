@@ -6,6 +6,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { Textarea } from '../components/forms/FormComponents';
 import { SiteContactRow, fetchSiteContactsApi, updateSiteContactApi } from '../services/api';
+import { useUrlList } from '../services/router';
 
 const PAGE_SIZE = 20;
 const STATUSES = ['new', 'handled', 'archived'];
@@ -47,9 +48,8 @@ export const BuyerEnquiriesPage: React.FC = () => {
   const [contacts, setContacts] = useState<SiteContactRow[]>([]);
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  // URL: ?page=2&q=…&status=…
+  const { page, setPage, search, setSearch, status, setStatus } = useUrlList();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);

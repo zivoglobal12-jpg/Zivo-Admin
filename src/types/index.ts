@@ -1,87 +1,92 @@
-export type NavigationTab = 
-  | 'login'
-  | 'forgot-password'
-  | 'dashboard'
-  | 'operations'
-  | 'sellers'
-  | 'seller-details'
-  | 'seller-verification'
-  | 'reviewers'
-  | 'reviewer-details'
-  | 'reviewer-appeals'
-  | 'assign-reviewer'
-  | 'artwork-gallery'
-  | 'artwork-table'
-  | 'artwork-details'
-  | 'artwork-review'
-  | 'reviews-dashboard'
-  | 'review-details'
-  | 'pricing-dashboard'
-  | 'artwork-price-eval'
-  | 'offers'
-  | 'buyer-offers'
-  | 'create-offer'
-  | 'offer-details'
-  | 'negotiation-center'
-  | 'buyers'
-  | 'buyer-details'
-  | 'buyer-orders'
-  | 'buyer-order-details'
-  | 'buyer-payments'
-  | 'buyer-holds'
-  | 'buyer-enquiries'
-  | 'buyer-offer-queue'
-  | 'buyer-dashboard'
-  | 'buyer-coupons'
-  | 'buyer-returns'
-  | 'buyer-newsletter'
-  | 'store-settings'
-  | 'site-pages'
-  | 'site-articles'
-  | 'buyer-login'
-  | 'buyer-admins'
-  | 'storefront-content'
-  | 'seller-exhibitions'
-  | 'delivery-management'
-  | 'create-employee'
-  | 'products'
-  | 'payout-appeals'
-  | 'product-verification'
-  | 'withdrawal-requests'
-  | 'purchases'
-  | 'purchase-details'
-  | 'purchase-approval'
-  | 'payments-dashboard'
-  | 'payment-details'
-  | 'pickup-management'
-  | 'pickup-details'
-  | 'warehouse-dashboard'
-  | 'warehouse-list'
-  | 'warehouse-details'
-  | 'inventory'
-  | 'inventory-details'
-  | 'reports'
-  | 'analytics'
-  | 'seller-analytics'
-  | 'reviewer-analytics'
-  | 'support-tickets'
-  | 'ticket-details'
-  | 'staff'
-  | 'staff-details'
-  | 'roles-permissions'
-  | 'notifications'
-  | 'create-notification'
-  | 'app-content'
-  | 'metadata-settings'
-  | 'settings'
-  | 'security-biometrics'
-  | 'profile'
-  | 'audit-log'
-  | 'error-404'
-  | 'error-403'
-  | 'error-500'
-  | 'error-network'
-  | 'error-session';
+/** Every admin page. The URL path is /<tab>; anything else shows the 404 page. */
+export const NAVIGATION_TABS = [
+  'login',
+  'forgot-password',
+  'dashboard',
+  'operations',
+  'sellers',
+  'seller-details',
+  'seller-verification',
+  'reviewers',
+  'reviewer-details',
+  'reviewer-appeals',
+  'assign-reviewer',
+  'artwork-gallery',
+  'artwork-table',
+  'artwork-details',
+  'artwork-review',
+  'reviews-dashboard',
+  'review-details',
+  'pricing-dashboard',
+  'artwork-price-eval',
+  'offers',
+  'buyer-offers',
+  'create-offer',
+  'offer-details',
+  'negotiation-center',
+  'buyers',
+  'buyer-details',
+  'buyer-orders',
+  'buyer-order-details',
+  'buyer-payments',
+  'buyer-holds',
+  'buyer-enquiries',
+  'buyer-offer-queue',
+  'buyer-dashboard',
+  'buyer-coupons',
+  'buyer-returns',
+  'buyer-newsletter',
+  'store-settings',
+  'site-pages',
+  'site-articles',
+  'buyer-login',
+  'buyer-admins',
+  'storefront-content',
+  'seller-exhibitions',
+  'delivery-management',
+  'create-employee',
+  'products',
+  'payout-appeals',
+  'product-verification',
+  'withdrawal-requests',
+  'purchases',
+  'purchase-details',
+  'purchase-approval',
+  'payments-dashboard',
+  'payment-details',
+  'pickup-management',
+  'pickup-details',
+  'warehouse-dashboard',
+  'warehouse-list',
+  'warehouse-details',
+  'inventory',
+  'inventory-details',
+  'reports',
+  'analytics',
+  'seller-analytics',
+  'reviewer-analytics',
+  'support-tickets',
+  'ticket-details',
+  'staff',
+  'staff-details',
+  'roles-permissions',
+  'notifications',
+  'create-notification',
+  'app-content',
+  'metadata-settings',
+  'settings',
+  'security-biometrics',
+  'profile',
+  'audit-log',
+  'error-404',
+  'error-403',
+  'error-500',
+  'error-network',
+  'error-session',
+  'not-found',
+] as const;
+
+export type NavigationTab = (typeof NAVIGATION_TABS)[number];
 
 export interface Seller {
   id: string;

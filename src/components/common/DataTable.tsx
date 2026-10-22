@@ -39,6 +39,9 @@ interface DataTableProps<T> {
   serverSide?: boolean;
   totalCount?: number;
   onSearchChange?: (term: string) => void;
+  /** Starting search text and page, e.g. from the URL. */
+  initialSearch?: string;
+  initialPage?: number;
   onFilterChange?: (filters: Record<string, string>) => void;
   onPageChange?: (page: number) => void;
   onExport?: () => void;
@@ -60,15 +63,17 @@ export function DataTable<T extends { id: string }>({
   serverSide = false,
   totalCount = 0,
   onSearchChange,
+  initialSearch = '',
+  initialPage = 1,
   onFilterChange,
   onPageChange,
   onExport,
   isLoading = false
 }: DataTableProps<T>) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [activeFilters, setActiveFilters] = useState<Record<string, string>>({});
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
