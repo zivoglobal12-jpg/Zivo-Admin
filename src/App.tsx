@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavigationTab, Seller, Reviewer, Artwork, Review, Offer, Purchase, Payment, Pickup, Warehouse, InventoryItem, SupportTicket, Staff } from './types';
 import {
   MOCK_SELLERS,
@@ -28,7 +28,8 @@ import { BUYER_TABS, OWNER_TABS, employeeCanOpen, employeeHome, getWorkspace, is
 import { EmployeesPage } from './pages/EmployeesPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PayoutAppealsPage } from './pages/PayoutAppealsPage';
-import { DashboardPage, OperationsDashboardPage } from './pages/DashboardPages';
+import { DashboardPage, OperationsDashboardPage, AnalyticsPage, AuditLogPage, CounterOffersPage, NegotiationsPage } from './pages/InsightsPages';
+import { AdminProfilePage, readIdleMinutes } from './pages/AdminProfilePage';
 import { SellersPage, SellerDetailsPage, SellerVerificationPage } from './pages/SellerPages';
 import { ReviewersPage, ReviewerDetailsPage, AssignmentsHistoryPage, ReviewerAppealsPage } from './pages/ReviewerPages';
 import { ArtworkGalleryPage, ArtworkTablePage, ArtworkDetailsPage, ArtworkReviewPage } from './pages/ArtworkPages';
@@ -63,9 +64,9 @@ import { DeliveryManagementPage, ProductVerificationPage, WithdrawalRequestsPage
 import { PickupManagementPage, PickupDetailsPage } from './pages/LogisticsPages';
 import { WarehouseDashboardPage, WarehouseListPage, WarehouseDetailsPage } from './pages/WarehousePages';
 import { InventoryPage, InventoryDetailsPage } from './pages/InventoryPages';
-import { ReportsDashboardPage, AnalyticsDashboardPage, SellerAnalyticsPage, ReviewerAnalyticsPage } from './pages/ReportsAnalyticsPages';
+import { ReportsDashboardPage, SellerAnalyticsPage, ReviewerAnalyticsPage } from './pages/ReportsAnalyticsPages';
 import { SupportTicketsPage, TicketDetailsPage, StaffPage, StaffDetailsPage, RolesPermissionsPage } from './pages/SupportStaffPages';
-import { NotificationsPage, CreateNotificationPage, SettingsPage, SecurityBiometricsPage, ProfilePage, AuditLogPage, ErrorPages, AppContentPage } from './pages/SystemPages';
+import { NotificationsPage, CreateNotificationPage, ErrorPages, AppContentPage } from './pages/SystemPages';
 import { MetadataSettingsPage } from './pages/SystemPages/MetadataSettingsPage';
 import { getStoredUser, fetchAdminProfileApi, AdminUser, removeAuthToken, logoutAdminApi } from './services/api';
 
@@ -123,6 +124,30 @@ export function App() {
     });
   }, []);
 
+  // Sign out after the idle time chosen on the profile page (off by default).
+  useEffect(() => {
+    if (!adminUser) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let minutes = readIdleMinutes();
+    const arm = () => {
+      if (timer) clearTimeout(timer);
+      if (minutes > 0) timer = setTimeout(() => handleLogoutRef.current(), minutes * 60 * 1000);
+    };
+    const onChange = () => {
+      minutes = readIdleMinutes();
+      arm();
+    };
+    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+    events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
+    window.addEventListener('sell-admin-idle-changed', onChange);
+    arm();
+    return () => {
+      if (timer) clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, arm));
+      window.removeEventListener('sell-admin-idle-changed', onChange);
+    };
+  }, [adminUser]);
+
   const handleLogout = async () => {
     // A buyer-workspace session returns to the Buyer login it came from.
     // A buyer admin returns to the Buyer login; the main admin to the main login.
@@ -137,6 +162,10 @@ export function App() {
     setAdminUser(null);
     setCurrentTab(backTo);
   };
+
+  // The idle timer always calls the latest logout.
+  const handleLogoutRef = useRef(handleLogout);
+  handleLogoutRef.current = handleLogout;
 
   // Selected State for Detail Views
     const [selectedSeller, setSelectedSeller] = useState<Seller>(MOCK_SELLERS[0]);
@@ -298,7 +327,7 @@ export function App() {
         case 'artwork-price-eval':
           return <ArtworkPriceEvalPage setCurrentTab={setCurrentTab} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
         case 'offers':
-          return <OffersPage setCurrentTab={setCurrentTab} selectedOffer={selectedOffer} setSelectedOffer={setSelectedOffer} selectedArtwork={selectedArtwork} setSelectedArtwork={setSelectedArtwork} />;
+          return <CounterOffersPage setCurrentTab={setCurrentTab} />;
         case 'buyer-offers':
           return <BuyerOffersPage setCurrentTab={setCurrentTab} />;
         case 'create-offer':
@@ -308,7 +337,7 @@ export function App() {
 
         // Negotiation Center
         case 'negotiation-center':
-          return <NegotiationCenterPage setCurrentTab={setCurrentTab} />;
+          return <NegotiationsPage setCurrentTab={setCurrentTab} />;
 
         // Buyer Commerce (live backend)
         case 'buyers':
@@ -370,7 +399,7 @@ export function App() {
 
         // Payments
         case 'payments-dashboard':
-          return <PaymentsDashboardPage setCurrentTab={setCurrentTab} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} />;
+          return <PayoutAppealsPage title="Payments" />;
         case 'payment-details':
           return <PaymentDetailsPage setCurrentTab={setCurrentTab} selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment} />;
 
@@ -398,7 +427,7 @@ export function App() {
         case 'reports':
           return <ReportsDashboardPage setCurrentTab={setCurrentTab} />;
         case 'analytics':
-          return <AnalyticsDashboardPage setCurrentTab={setCurrentTab} />;
+          return <AnalyticsPage setCurrentTab={setCurrentTab} />;
         case 'seller-analytics':
           return <SellerAnalyticsPage setCurrentTab={setCurrentTab} />;
         case 'reviewer-analytics':
@@ -421,20 +450,19 @@ export function App() {
           return <NotificationsPage setCurrentTab={setCurrentTab} />;
         case 'create-notification':
           return <CreateNotificationPage setCurrentTab={setCurrentTab} />;
+        // Profile, settings and security are one page, opened from the sidebar profile card.
         case 'settings':
+        case 'security-biometrics':
+        case 'profile':
           return (
-            <SettingsPage
-              setCurrentTab={setCurrentTab}
+            <AdminProfilePage
+              adminUser={adminUser}
+              onProfileUpdated={setAdminUser}
               darkMode={darkMode}
               setDarkMode={setDarkMode}
-
-
+              onLogout={handleLogout}
             />
           );
-        case 'security-biometrics':
-          return <SecurityBiometricsPage setCurrentTab={setCurrentTab} />;
-        case 'profile':
-          return <ProfilePage setCurrentTab={setCurrentTab} />;
         case 'metadata-settings':
           return <MetadataSettingsPage setCurrentTab={setCurrentTab} />;
         case 'app-content':

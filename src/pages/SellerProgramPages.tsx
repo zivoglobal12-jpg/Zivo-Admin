@@ -8,6 +8,7 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { ConfirmationModal, TextInput, Textarea, Toggle } from '../components/forms/FormComponents';
 import { CloudinaryImageField } from '../components/forms/CloudinaryImageField';
 import { ErrorNotice, Panel, formatDateTime } from './BuyerCommercePages';
+import { LiveProductsPanel } from '../components/products/LiveProductsPanel';
 import {
   AdminExhibition,
   AdminExhibitionEntry,
@@ -182,7 +183,7 @@ const EntriesReview: React.FC<{ exhibition: AdminExhibition; back: () => void }>
  * Exhibitions the team runs. Published ones appear in the seller app's
  * Exhibition Manager, where sellers submit live artworks for review here.
  */
-export const SellerExhibitionsPage: React.FC = () => {
+const ExhibitionsManager: React.FC = () => {
   const [rows, setRows] = useState<AdminExhibition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -460,6 +461,45 @@ export const SellerExhibitionsPage: React.FC = () => {
         message="Sellers' entries are removed with it. Unpublish instead if it has already run."
         confirmLabel="Delete exhibition"
       />
+    </div>
+  );
+};
+
+/**
+ * @route /seller-exhibitions
+ * First tab: every product live on the buyer website. Second: seller exhibitions.
+ */
+export const SellerExhibitionsPage: React.FC = () => {
+  const [tab, setTab] = useState<'live' | 'exhibitions'>('live');
+  return (
+    <div className="space-y-6">
+      <div className="flex gap-2 border-b border-neutral-200 dark:border-zinc-800">
+        {([
+          ['live', 'Live on buyer website'],
+          ['exhibitions', 'Seller exhibitions'],
+        ] as const).map(([id, text]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${
+              tab === id ? 'border-gold-500 text-gold-700 dark:text-gold-400' : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+            }`}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      {tab === 'live' ? (
+        <>
+          <div>
+            <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">Live on the buyer website</h1>
+            <p className="text-xs text-neutral-500 mt-1">Every artwork published from Products, exactly as buyers see it.</p>
+          </div>
+          <LiveProductsPanel />
+        </>
+      ) : (
+        <ExhibitionsManager />
+      )}
     </div>
   );
 };

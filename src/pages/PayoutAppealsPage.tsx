@@ -59,7 +59,7 @@ const WD_LABEL: Record<string, string> = {
 
 type Decision = { appeal: PayoutAppeal; kind: 'approve' | 'reject' | 'info' };
 
-export const PayoutAppealsPage: React.FC<{ back?: () => void }> = ({ back }) => {
+export const PayoutAppealsPage: React.FC<{ back?: () => void; title?: string }> = ({ back, title = 'Payout Appeals' }) => {
   const [tab, setTab] = useState<'appeals' | 'withdrawals'>('appeals');
   const [filter, setFilter] = useState<AppealStatus | ''>('pending');
   const [summary, setSummary] = useState<PayoutAppealSummary | null>(null);
@@ -101,7 +101,7 @@ export const PayoutAppealsPage: React.FC<{ back?: () => void }> = ({ back }) => 
             </button>
           ) : null}
           <h1 className="text-2xl font-serif font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-            <HandCoins className="text-gold-600" /> Payout Appeals
+            <HandCoins className="text-gold-600" /> {title}
           </h1>
           <p className="text-sm text-neutral-500 mt-1 max-w-2xl">
             Sellers ask to unlock the amount credited when their artwork went live. Approved amounts move to their available balance; when they withdraw it,

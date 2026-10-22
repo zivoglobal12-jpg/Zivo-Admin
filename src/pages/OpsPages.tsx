@@ -1216,7 +1216,7 @@ const ACTION_LABEL: Record<WithdrawalAction, string> = {
  * records each step. "Paid" needs the bank reference of a completed transfer.
  */
 export const WithdrawalRequestsPage: React.FC = () => {
-  const list = useServerList<AdminWithdrawal, WithdrawalSummary>(fetchWithdrawalsApi, fetchWithdrawalSummaryApi, 'open');
+  const list = useServerList<AdminWithdrawal, WithdrawalSummary>(fetchWithdrawalsApi, fetchWithdrawalSummaryApi, '');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const s = list.summary;
 

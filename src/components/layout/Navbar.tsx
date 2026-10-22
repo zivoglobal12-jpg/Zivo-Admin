@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { NavigationTab, NotificationItem } from '../../types';
-import { MOCK_NOTIFICATIONS } from '../../mock/sellData';
+import { NavigationTab } from '../../types';
 import { SafeImage } from '../common/SafeImage';
 import { AdminUser } from '../../services/api';
 import {
@@ -42,16 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   mobileOpen = false,
   setMobileOpen,
 }) => {
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
   const [helpOpen, setHelpOpen] = useState(false);
-
-  const unreadCount = notifications.filter(n => !n.read).length;
-
-  const markAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-  };
 
   return (
     <>
@@ -106,87 +97,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <HelpCircle size={18} />
           </button>
 
-          {/* Notifications Popover */}
-          <div className="relative">
-            <button
-              onClick={() => setNotificationsOpen(!notificationsOpen)}
-              className="relative p-2 rounded-xl text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-zinc-900 transition-colors"
-              title="Notifications"
-            >
-              <Bell size={18} />
-              {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gold-500 ring-2 ring-white dark:ring-zinc-950 animate-pulse" />
-              )}
-            </button>
-
-            {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-zinc-800 p-4 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={16} className="text-gold-500" />
-                    <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">Notifications</h3>
-                    {unreadCount > 0 && (
-                      <span className="bg-gold-500/10 text-gold-600 dark:text-gold-400 text-xs px-2 py-0.5 rounded-full font-semibold">
-                        {unreadCount} new
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={markAllRead}
-                      className="text-[11px] font-medium text-gold-600 dark:text-gold-400 hover:underline"
-                    >
-                      Mark all as read
-                    </button>
-                    <button
-                      onClick={() => setNotificationsOpen(false)}
-                      className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-white"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="py-2 max-h-80 overflow-y-auto space-y-2">
-                  {notifications.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => {
-                        setCurrentTab('notifications');
-                        setNotificationsOpen(false);
-                      }}
-                      className={`p-3 rounded-xl cursor-pointer transition-colors flex items-start gap-3 ${item.read
-                          ? 'bg-transparent hover:bg-neutral-50 dark:hover:bg-zinc-800/50'
-                          : 'bg-gold-500/5 hover:bg-gold-500/10 border border-gold-500/20'
-                        }`}
-                    >
-                      <div className="p-2 rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-400 shrink-0">
-                        <Bell size={14} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">{item.title}</p>
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 mt-0.5">{item.message}</p>
-                        <span className="text-[10px] text-neutral-400 mt-1 block">{item.timeAgo}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2 border-t border-neutral-100 dark:border-zinc-800 text-center">
-                  <button
-                    onClick={() => {
-                      setCurrentTab('notifications');
-                      setNotificationsOpen(false);
-                    }}
-                    className="text-xs font-semibold text-gold-600 dark:text-gold-400 hover:underline"
-                  >
-                    View All Notifications Page →
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
           <div className="h-6 w-[1px] bg-neutral-200 dark:bg-zinc-800 mx-1" />
 
           {/* Admin Avatar & Dropdown */}
@@ -222,16 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors"
                   >
-                    <User size={14} /> Profile & Password
-                  </button>
-                  <button
-                    onClick={() => {
-                      setCurrentTab('settings');
-                      setProfileOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <Settings size={14} /> Platform Settings
+                    <User size={14} /> My Profile
                   </button>
                 </div>
 

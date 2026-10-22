@@ -106,7 +106,7 @@ const APPEAL_LABEL: Record<string, { label: string; tone: string }> = {
 
 export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ openPayoutAppeals }) => {
   const [appeals, setAppeals] = useState<PayoutAppealSummary | null>(null);
-  const [stage, setStage] = useState<ProductStage | ''>('ready');
+  const [stage, setStage] = useState<ProductStage | ''>('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
