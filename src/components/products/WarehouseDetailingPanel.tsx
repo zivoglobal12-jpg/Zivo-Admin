@@ -12,7 +12,7 @@ import {
 } from '../../services/productsApi';
 
 /**
- * Warehouse detailing: once the artwork is in the warehouse Kalivo shoots its
+ * Warehouse detailing: once the artwork is in the warehouse HandiMade shoots its
  * own photos and video and writes the listing. Buyers see only this.
  */
 
@@ -46,7 +46,7 @@ const FALLBACK_RULES: DetailingRules = {
 const PLACEHOLDER: Partial<Record<keyof ProductDetailing, string>> = {
   dimensions: 'e.g. 60 × 90 cm',
   condition: 'e.g. Excellent, no restoration',
-  shipsFrom: 'e.g. Kalivo warehouse, Jaipur',
+  shipsFrom: 'e.g. HandiMade warehouse, Jaipur',
   description: 'What buyers read on the product page: the work, technique, story and condition.',
 };
 
@@ -163,7 +163,7 @@ export const WarehouseDetailingPanel: React.FC<{ product: ProductDetail; onSaved
             <Warehouse size={18} className="text-gold-600" /> Warehouse Detailing
           </h2>
           <p className="text-xs text-neutral-500">
-            Kalivo’s own photo &amp; video shoot and listing copy. Buyers see only this, never the seller’s upload.
+            HandiMade’s own photo &amp; video shoot and listing copy. Buyers see only this, never the seller’s upload.
           </p>
         </div>
         {missing.length ? (

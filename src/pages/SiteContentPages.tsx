@@ -365,7 +365,7 @@ export const SitePagesPage: React.FC = () => {
       intro: '',
       metaDescription: '',
       published: false,
-      blocks: slug === 'faq' ? [{ type: 'faq', heading: 'Buying on Kalivo', body: '', items: [{ label: '', detail: '' }] }] : [],
+      blocks: slug === 'faq' ? [{ type: 'faq', heading: 'Buying on HandiMade', body: '', items: [{ label: '', detail: '' }] }] : [],
     });
 
   const confirmDelete = async () => {
@@ -519,7 +519,7 @@ const EMPTY_ARTICLE: ArticleDraft = {
   body: '',
   category: 'Journal',
   coverImageUrl: '',
-  author: 'Kalivo Editorial',
+  author: 'HandiMade Editorial',
   status: 'draft',
 };
 

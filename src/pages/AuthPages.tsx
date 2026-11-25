@@ -33,7 +33,7 @@ interface AuthPageProps {
 const FEATURES = [
   { icon: Users, title: 'Seller onboarding', text: 'Mobile OTP sign-up, Aadhaar KYC and verified bank details for every seller.' },
   { icon: FileSearch, title: 'Five-step reviews', text: 'Authenticity, pricing, AI valuation and offer — every reviewer step is saved.' },
-  { icon: Warehouse, title: 'Warehouse detailing', text: 'Your own photo and video shoot. Buyers only ever see Kalivo’s listing.' },
+  { icon: Warehouse, title: 'Warehouse detailing', text: 'Your own photo and video shoot. Buyers only ever see HandiMade’s listing.' },
   { icon: Rocket, title: 'One-click publishing', text: 'Buy, price in rupees and go live in dollars at the real market rate.' },
   { icon: Banknote, title: 'Seller wallets', text: 'Locked credits, unlock appeals, withdrawals and direct bank payouts.' },
   { icon: History, title: 'Complete audit trail', text: 'Who did what and when — every price, payout and decision is recorded.' },
@@ -104,7 +104,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
         const isBuyerAdmin = portal === 'buyer' || response.admin.role === 'buyer_admin';
         setWorkspace(isBuyerAdmin ? 'buyer' : 'main');
         toast.success(`Welcome back, ${response.admin.name}!`, {
-          description: isBuyerAdmin ? 'Opening the buyer storefront console' : 'Opening the Kalivo admin console',
+          description: isBuyerAdmin ? 'Opening the buyer storefront console' : 'Opening the HandiMade admin console',
         });
         // App decides where to go next (the link that was opened, or the home page).
         if (onLoginSuccess) onLoginSuccess(response.admin);
@@ -144,11 +144,11 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
         {/* brand */}
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-400 via-violet-400 to-fuchsia-400 text-white dark:bg-none dark:bg-white/15 backdrop-blur border border-white/60 dark:border-white/25 flex items-center justify-center font-display font-extrabold text-xl shadow-lg shadow-violet-200 dark:shadow-none">
-              K
+            <div className="w-11 h-11 rounded-2xl bg-white border border-white/60 flex items-center justify-center p-1.5 shadow-lg shadow-violet-200 dark:shadow-none">
+              <img src="/handimade-mark.png" alt="HandiMade" className="w-full h-full object-contain" />
             </div>
             <div>
-              <p className="font-display font-bold text-lg leading-tight">Kalivo</p>
+              <p className="font-display font-bold text-lg leading-tight">HandiMade</p>
               <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 dark:text-white/70 font-semibold">Admin console</p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
             <span className="bg-gradient-to-r from-brand-500 via-fuchsia-500 to-sky-500 dark:from-amber-200 dark:via-pink-200 dark:to-sky-200 bg-clip-text text-transparent">from one place.</span>
           </h2>
           <p className="text-sm xl:text-[15px] text-neutral-600 dark:text-white/80 leading-relaxed">
-            Kalivo brings sellers, reviewers, the warehouse, the buyer storefront and seller payouts into a single console. Review every artwork,
+            HandiMade brings sellers, reviewers, the warehouse, the buyer storefront and seller payouts into a single console. Review every artwork,
             agree a fair price, buy it, shoot it professionally, publish it in dollars at the live rate, and pay the artist — with every step
             recorded.
           </p>
@@ -221,11 +221,11 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
         <div className="relative w-full max-w-[400px] animate-in fade-in duration-300">
           {/* mobile brand */}
           <div className="lg:hidden flex items-center gap-3 mb-5 [@media(max-height:700px)]:mb-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 via-violet-400 to-fuchsia-400 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg shadow-violet-200 dark:shadow-none">
-              K
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-lg shadow-violet-200 dark:shadow-none">
+              <img src="/handimade-mark.png" alt="HandiMade" className="w-full h-full object-contain" />
             </div>
             <div>
-              <p className="font-display font-bold text-lg leading-tight text-neutral-900 dark:text-white">Kalivo Admin</p>
+              <p className="font-display font-bold text-lg leading-tight text-neutral-900 dark:text-white">HandiMade Admin</p>
               <p className="text-[11px] text-neutral-500">Art marketplace operations console</p>
             </div>
           </div>
@@ -239,7 +239,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
                 </p>
                 <h1 className="font-display text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight mt-1">Welcome back</h1>
                 <p className="text-[13px] text-neutral-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                  Sign in with your Kalivo admin email. Main admins, employees and buyer admins all use this page — you’ll land on the pages your
+                  Sign in with your HandiMade admin email. Main admins, employees and buyer admins all use this page — you’ll land on the pages your
                   role allows.
                 </p>
               </div>
@@ -327,7 +327,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
                     </>
                   ) : (
                     <>
-                      Sign in to Kalivo <ArrowRight size={16} />
+                      Sign in to HandiMade <ArrowRight size={16} />
                     </>
                   )}
                 </button>
@@ -348,7 +348,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ setCurrentTab, onLoginSucce
           </div>
 
           <p className="mt-4 text-center text-[11px] text-neutral-400 [@media(max-height:560px)]:hidden max-lg:[@media(max-height:740px)]:hidden">
-            © {new Date().getFullYear()} Kalivo · Protected sign-in · Your session is encrypted
+            © {new Date().getFullYear()} HandiMade · Protected sign-in · Your session is encrypted
           </p>
         </div>
       </section>

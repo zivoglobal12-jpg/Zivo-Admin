@@ -522,7 +522,7 @@ export const AnalyticsPage: React.FC<Nav> = () => {
             </option>
           ))}
         </select>
-        <button onClick={() => d && downloadCsv(`kalivo-analytics-${months}m.csv`, d.series)} className={BUTTON} disabled={!d}>
+        <button onClick={() => d && downloadCsv(`handimade-analytics-${months}m.csv`, d.series)} className={BUTTON} disabled={!d}>
           <Download size={14} /> Export CSV
         </button>
         <button onClick={load} className={BUTTON} disabled={loading}>
@@ -805,7 +805,7 @@ export const AuditLogPage: React.FC<Nav> = () => {
         <button
           onClick={() =>
             downloadCsv(
-              'kalivo-audit-log.csv',
+              'handimade-audit-log.csv',
               rows.map((r) => ({ time: r.createdAt, entity: r.entityType, id: r.entityId, action: r.action, from: r.fromStatus, to: r.toStatus, by: r.actorName, role: r.actorType, reason: r.reason }))
             )
           }

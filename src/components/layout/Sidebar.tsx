@@ -326,17 +326,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => handleNavClick(isBuyerWorkspace ? 'buyer-dashboard' : isEmployee ? navGroups[0]?.items[0]?.tab || 'profile' : 'dashboard')}
           className="flex items-center gap-3 cursor-pointer select-none min-w-0"
         >
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-lg text-white shrink-0 shadow-premium ${
-              isBuyerWorkspace ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-brand-500 to-violet-600'
-            }`}
-          >
-            {isBuyerWorkspace ? <ShoppingBag size={18} /> : 'K'}
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-white shrink-0 shadow-premium p-1">
+            <img src="/handimade-mark.png" alt="HandiMade" className="w-full h-full object-contain" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
               <h1 className="font-display font-bold text-[17px] leading-tight tracking-tight text-ink-strong flex items-center gap-2">
-                Kalivo
+                HandiMade
                 <span
                   className={`text-[9px] font-sans font-bold tracking-wider px-1.5 py-0.5 rounded-md ${
                     isBuyerWorkspace ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' : 'bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-200'

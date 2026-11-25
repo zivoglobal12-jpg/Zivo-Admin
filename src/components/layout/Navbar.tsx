@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <div className="hidden md:block min-w-0 shrink-0 pr-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{PAGE_GROUP[currentTab] || "Kalivo admin"}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">{PAGE_GROUP[currentTab] || "HandiMade admin"}</p>
             <h2 className="font-display text-[15px] font-bold text-neutral-900 dark:text-white truncate leading-tight">{pageTitle(currentTab)}</h2>
           </div>
 

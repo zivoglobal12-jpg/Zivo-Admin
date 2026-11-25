@@ -24,7 +24,7 @@ import { SkeletonCardGrid, SkeletonDetail } from '../components/common/Skeleton'
 /**
  * @route /products
  * Artworks that finished review. Nothing reaches buyers until the admin buys
- * it, sets Kalivo's selling price and publishes it here in one click.
+ * it, sets HandiMade's selling price and publishes it here in one click.
  */
 
 const PRIMARY_BUTTON =
@@ -181,7 +181,7 @@ export const ProductsPage: React.FC<{ openPayoutAppeals?: () => void }> = ({ ope
         <div>
           <h1 className="text-2xl font-serif font-bold text-neutral-900 dark:text-white">Products</h1>
           <p className="text-sm text-neutral-500 mt-1 max-w-2xl">
-            Artworks that finished seller ↔ reviewer review. Buy them, set Kalivo's selling price, and publish to the buyer storefront in one click.
+            Artworks that finished seller ↔ reviewer review. Buy them, set HandiMade's selling price, and publish to the buyer storefront in one click.
           </p>
         </div>
         <div className="flex gap-2">
@@ -651,7 +651,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                   </p>
                   <label className="flex items-start gap-2 text-xs cursor-pointer">
                     <input type="checkbox" checked={confirmManual} onChange={(e) => setConfirmManual(e.target.checked)} className="mt-0.5 accent-amber-600" />
-                    Kalivo has bought this artwork from the seller for {inr(p.pricing.agreedInr)}.
+                    HandiMade has bought this artwork from the seller for {inr(p.pricing.agreedInr)}.
                   </label>
                   <button
                     className={SECONDARY_BUTTON}
@@ -666,7 +666,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
 
             {/* 2. Selling price */}
             <div className="mt-3 rounded-xl border border-neutral-200 dark:border-zinc-800 p-3 space-y-2">
-              <p className="text-xs font-bold text-neutral-900 dark:text-white">2. Kalivo's selling price</p>
+              <p className="text-xs font-bold text-neutral-900 dark:text-white">2. HandiMade's selling price</p>
               <div className="flex items-center rounded-xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus-within:border-gold-500">
                 <span className="pl-3 pr-2 text-sm font-bold text-neutral-700 dark:text-neutral-200">₹</span>
                 <input
@@ -760,7 +760,7 @@ const ProductDetailView: React.FC<{ id: string; back: () => void }> = ({ id, bac
                   }
                 />
                 <KeyValue label="Amount" value={<b>{inr(p.sellerCredit.amountInr)}</b>} />
-                {p.sellerCredit.commissionPercent ? <KeyValue label="Kalivo commission" value={`${p.sellerCredit.commissionPercent}%`} /> : null}
+                {p.sellerCredit.commissionPercent ? <KeyValue label="HandiMade commission" value={`${p.sellerCredit.commissionPercent}%`} /> : null}
                 <KeyValue label="Locked" value={`${p.sellerCredit.lockedVia === 'listing' ? 'When listed' : 'At pickup'}${p.sellerCredit.lockedAt ? ` · ${formatDateTime(p.sellerCredit.lockedAt)}` : ''}`} />
                 {p.sellerCredit.releasedAt ? <KeyValue label="Unlocked" value={formatDateTime(p.sellerCredit.releasedAt)} /> : null}
                 {p.payoutAppeal ? (

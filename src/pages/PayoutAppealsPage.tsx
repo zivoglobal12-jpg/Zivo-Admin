@@ -239,7 +239,7 @@ const AppealCard: React.FC<{ appeal: PayoutAppeal; decide: (kind: Decision['kind
       </p>
       {a.adminRemarks ? (
         <p className="text-xs text-neutral-500">
-          <span className="font-semibold">Kalivo:</span> {a.adminRemarks}
+          <span className="font-semibold">HandiMade:</span> {a.adminRemarks}
           {a.decidedBy ? ` — ${a.decidedBy}` : ''}
         </p>
       ) : null}
@@ -434,12 +434,12 @@ const PayModal: React.FC<{ w: PayableWithdrawal; payoutsEnabled: boolean; close:
 
       {payoutsEnabled ? (
         <p className="text-xs text-neutral-500">
-          RazorpayX sends this from Kalivo’s RazorpayX account. The seller’s details are filled in automatically. The request is marked paid only after the bank
+          RazorpayX sends this from HandiMade’s RazorpayX account. The seller’s details are filled in automatically. The request is marked paid only after the bank
           confirms it (UTR); if the transfer fails the amount goes back to the seller’s wallet.
         </p>
       ) : (
         <>
-          <p className="text-xs text-neutral-500">Transfer this amount from Kalivo’s bank, then enter the UTR the bank gives you.</p>
+          <p className="text-xs text-neutral-500">Transfer this amount from HandiMade’s bank, then enter the UTR the bank gives you.</p>
           {!full ? (
             <button className={SECONDARY} onClick={reveal}>
               <Eye size={14} /> Show full account number

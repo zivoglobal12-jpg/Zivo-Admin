@@ -177,7 +177,7 @@ export const BuyerOffersPage: React.FC<{ setCurrentTab?: any }> = () => {
         <div>
           <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">Buyer Promotions</h1>
           <p className="text-xs text-neutral-500">
-            Home page banners shown to every buyer in the Kalivo app. Only promotions marked live appear in the slider.
+            Home page banners shown to every buyer in the HandiMade app. Only promotions marked live appear in the slider.
           </p>
         </div>
         <div className="flex items-center gap-2">

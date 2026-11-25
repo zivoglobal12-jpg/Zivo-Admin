@@ -254,7 +254,7 @@ export const BuyersPage: React.FC<CommerceNav> = ({ openBuyer }) => {
         <div>
           <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">Buyer Accounts</h1>
           <p className="text-xs text-neutral-500">
-            Every registered Kalivo buyer with real order counts and lifetime value, read live from the commerce database.
+            Every registered HandiMade buyer with real order counts and lifetime value, read live from the commerce database.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export const BuyersPage: React.FC<CommerceNav> = ({ openBuyer }) => {
             <EmptyState
               icon={Users}
               title="No buyers match this view"
-              description="Adjust the search or account filter. Buyers appear here as soon as they register on the Kalivo app."
+              description="Adjust the search or account filter. Buyers appear here as soon as they register on the HandiMade app."
             />
           }
           actions={(b) => (
@@ -705,7 +705,7 @@ export const BuyerOrdersPage: React.FC<CommerceNav> = ({ openBuyer, openOrder })
         <div>
           <h1 className="font-serif font-bold text-2xl text-neutral-900 dark:text-white">Buyer Orders</h1>
           <p className="text-xs text-neutral-500">
-            Every order placed on the Kalivo app, with the exact status transitions the fulfilment desk can perform.
+            Every order placed on the HandiMade app, with the exact status transitions the fulfilment desk can perform.
           </p>
         </div>
         <button

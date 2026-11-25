@@ -172,7 +172,7 @@ export const publishProductApi = (id: string) => request(`/admin/products/${enco
 export const unpublishProductApi = (id: string, reason?: string) =>
   request(`/admin/products/${encodeURIComponent(id)}/unpublish`, { method: 'POST', body: { reason } });
 
-/* ── Warehouse detailing: Kalivo's own shoot and listing copy; buyers see only this ── */
+/* ── Warehouse detailing: HandiMade's own shoot and listing copy; buyers see only this ── */
 
 export interface DetailingVideo {
   url: string;
@@ -241,7 +241,7 @@ const detailingSignatureApi = (id: string) =>
   );
 
 /**
- * Upload a photo or video straight from the browser to Kalivo's Cloudinary
+ * Upload a photo or video straight from the browser to HandiMade's Cloudinary
  * (videos are too large to go through the API). Returns the https URL.
  */
 export async function uploadDetailingMedia(

@@ -224,7 +224,7 @@ export const SubAdminsPage: React.FC = () => {
                 </div>
                 <div className="space-y-1.5">
                   <label className={LABEL}>Email</label>
-                  <TextInput type="email" value={dialog.email} onChange={(val) => setDialog({ ...dialog, email: val })} placeholder="priya@kalivo.in" />
+                  <TextInput type="email" value={dialog.email} onChange={(val) => setDialog({ ...dialog, email: val })} placeholder="priya@handimade.in" />
                 </div>
               </>
             ) : null}

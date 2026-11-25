@@ -283,7 +283,7 @@ const EMPTY_ADDRESS: PickupAddress = { line1: '', line2: '', city: '', state: ''
 
 /**
  * @route /delivery-management
- * Kalivo collecting accepted artworks from sellers. Create a pickup, assign a
+ * HandiMade collecting accepted artworks from sellers. Create a pickup, assign a
  * delivery person, follow it to the review location.
  */
 export const DeliveryManagementPage: React.FC<{ openVerification?: () => void }> = ({ openVerification }) => {
@@ -1172,7 +1172,7 @@ const VerificationDetail: React.FC<{ id: string; back: () => void }> = ({ id, ba
           {decision === 'approve' ? (
             <>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                {formatInr(review.amount)} moves from held to the seller's available balance. Kalivo takes ownership of the artwork.
+                {formatInr(review.amount)} moves from held to the seller's available balance. HandiMade takes ownership of the artwork.
               </p>
               <div className="space-y-1.5">
                 <label className={LABEL}>Note (optional)</label>
@@ -1244,7 +1244,7 @@ const ACTION_LABEL: Record<WithdrawalAction, string> = {
 
 /**
  * @route /withdrawal-requests
- * Seller withdrawals. Money is moved outside Kalivo (bank transfer); this page
+ * Seller withdrawals. Money is moved outside HandiMade (bank transfer); this page
  * records each step. "Paid" needs the bank reference of a completed transfer.
  */
 export const WithdrawalRequestsPage: React.FC = () => {

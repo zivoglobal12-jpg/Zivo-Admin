@@ -54,7 +54,7 @@ export const CourierApp: React.FC = () => {
       <header className="sticky top-0 z-10 bg-neutral-900 text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Truck size={18} className="text-amber-400" />
-          <span className="font-bold">Kalivo Courier</span>
+          <span className="font-bold">HandiMade Courier</span>
           <span className="text-[10px] uppercase tracking-wide bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded">dev</span>
         </div>
         {me ? (

@@ -166,7 +166,7 @@ export const BuyerDashboardPage: React.FC<{ setCurrentTab: (tab: NavigationTab) 
     <div className="space-y-6">
       <PageHeader
         title="Buyer Dashboard"
-        description="Sales, orders and the work waiting on the team across the Kalivo storefront. Revenue counts paid orders that have not been refunded."
+        description="Sales, orders and the work waiting on the team across the HandiMade storefront. Revenue counts paid orders that have not been refunded."
       >
         <div className="flex rounded-xl border border-neutral-200 dark:border-zinc-800 overflow-hidden">
           {[7, 30, 90].map((value) => (
@@ -1180,7 +1180,7 @@ export const StoreSettingsPage: React.FC = () => {
               <TextInput type="number" value={limit} onChange={setLimit} placeholder="0 = let Razorpay decide" />
               <p className="text-[11px] text-neutral-400 leading-relaxed">
                 Set this to your Razorpay account per-transaction limit. Orders above it are stopped before payment with a
-                contact-Kalivo message instead of a gateway error.
+                contact-HandiMade message instead of a gateway error.
                 {Number(limit) && effectiveRate ? ` That is about ${formatUsd(Number(limit) / effectiveRate)} at the current rate.` : ''}
               </p>
             </div>
@@ -1188,7 +1188,7 @@ export const StoreSettingsPage: React.FC = () => {
 
           <Panel title="Seller commission">
             <div className="space-y-1.5">
-              <label className={LABEL}>Kalivo's commission on each sale (%)</label>
+              <label className={LABEL}>HandiMade's commission on each sale (%)</label>
               <TextInput type="number" value={commission} onChange={setCommission} placeholder="0" />
               <p className="text-[11px] text-neutral-400 leading-relaxed">
                 Taken from every sale before it reaches the seller's wallet. Sellers see the fee on each sale in their app.
@@ -1314,7 +1314,7 @@ export const NewsletterPage: React.FC = () => {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `kalivo-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `handimade-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     setExporting(false);
@@ -1337,7 +1337,7 @@ export const NewsletterPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Newsletter" description="Buyers and visitors who joined the Kalivo mailing list from the storefront.">
+      <PageHeader title="Newsletter" description="Buyers and visitors who joined the HandiMade mailing list from the storefront.">
         <button onClick={() => setReloadKey((k) => k + 1)} className={SECONDARY_BUTTON}>
           <RefreshCw size={15} /> Refresh
         </button>
